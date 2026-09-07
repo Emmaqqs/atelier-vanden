@@ -3,7 +3,7 @@
 import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { tactileAudio } from "@/utils/audio";
-import { MoveHorizontal, Info, ShieldCheck, Sparkles, Building, Home, Landmark, Check } from "lucide-react";
+import { MoveHorizontal, Info, ShieldCheck, Sparkles, Sofa, Utensils, Bed, Check } from "lucide-react";
 import { BEFORE_AFTER_SPACES, BeforeAfterSpace } from "@/data/studioData";
 import { useViewMode } from "@/context/ViewModeContext";
 
@@ -64,19 +64,19 @@ export function BeforeAfterSlider() {
           <div>
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Módulo 02 / Demostración Real 1:1</span>
+              <span>Módulo 02 / Transformación de Interiorismo 1:1</span>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              Obra Gris vs. Entrega Final
+              Antes vs. Después de la Intervención
             </h2>
             <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
               {mode === "habitable"
-                ? "“Mismo encuadre. Del polvo y el caos al confort absoluto de tu nuevo hogar.”"
-                : "“Mismo ángulo de cámara. De la estructura madre a las tolerancias de medio milímetro.”"}
+                ? "“De un departamento vacío y frío al hogar cálido donde siempre querrás estar.”"
+                : "“Cotejo de estado previo sin amueblar vs. proyecto integral de arquitectura interior y ebanistería.”"}
             </p>
           </div>
 
-          {/* Space Selector Tabs */}
+          {/* Space Selector Tabs (Sala, Cocina/Comedor, Recámara) */}
           <div className="flex flex-wrap items-center gap-2">
             {BEFORE_AFTER_SPACES.map((space, idx) => {
               const isSelected = activeSpaceIdx === idx;
@@ -90,32 +90,32 @@ export function BeforeAfterSlider() {
                       : "bg-white/[0.02] border-white/10 text-white/70 hover:text-white hover:border-white/20"
                   }`}
                 >
-                  {idx === 0 && <Building className="w-3.5 h-3.5" />}
-                  {idx === 1 && <Home className="w-3.5 h-3.5" />}
-                  {idx === 2 && <Landmark className="w-3.5 h-3.5" />}
-                  <span>{space.title}</span>
+                  {idx === 0 && <Sofa className="w-3.5 h-3.5" />}
+                  {idx === 1 && <Utensils className="w-3.5 h-3.5" />}
+                  {idx === 2 && <Bed className="w-3.5 h-3.5" />}
+                  <span>{space.roomType}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Space Summary Banner */}
+        {/* Narrative Summary Bar */}
         <div className="mb-6 p-4 bg-[#141417] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
           <div className="space-y-0.5">
             <span className="text-[10px] font-mono text-[#9d7e53] uppercase tracking-wider">
-              Caso Real de Obra: {activeSpace.title} • {activeSpace.location}
+              {activeSpace.roomType} • {activeSpace.location}
             </span>
             <p className="text-xs sm:text-sm text-white/90 font-sans">
               <strong>El cambio:</strong> {activeSpace.humanDifference}
             </p>
           </div>
           <div className="text-[11px] font-mono text-white/50 shrink-0">
-            Plazo de ejecución: <span className="text-[#c5a880]">{activeSpace.duration}</span>
+            Tiempo de diseño y montaje: <span className="text-[#c5a880]">{activeSpace.duration}</span>
           </div>
         </div>
 
-        {/* Comparison Viewport with ClipPath */}
+        {/* Comparison Viewport with 100% Exact ClipPath */}
         <div
           ref={containerRef}
           onMouseMove={handleMouseMove}
@@ -123,52 +123,51 @@ export function BeforeAfterSlider() {
           data-cursor="ARRASTRAR"
           className="relative h-[480px] sm:h-[620px] w-full border border-white/10 bg-[#070708] overflow-hidden cursor-ew-resize shadow-2xl rounded-xs select-none"
         >
-          {/* AFTER IMAGE (Bottom Layer - 100% full width and height) */}
+          {/* AFTER IMAGE (Designed and Furnished by Vanden - 100% full background) */}
           <div className="absolute inset-0 w-full h-full">
             <Image
               src={activeSpace.afterImage}
-              alt={`${activeSpace.title} terminado`}
+              alt={`${activeSpace.title} amueblado y decorado`}
               fill
               priority
               className="object-cover object-center"
             />
             {/* After Label Badge */}
             <div className="absolute top-6 right-6 z-20 px-3.5 py-1.5 bg-[#0d0d0e]/85 backdrop-blur-md border border-[#c5a880] text-[11px] font-mono uppercase tracking-widest text-[#c5a880]">
-              [ENTREGA FINAL: HABITABLE]
+              [DESPUÉS: DISEÑADO & AMUEBLADO]
             </div>
           </div>
 
-          {/* BEFORE IMAGE (Top Layer with exact CSS clip-path inset) */}
+          {/* BEFORE IMAGE (Empty Unfurnished Room - with CSS clip-path inset) */}
           <div
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full pointer-events-none"
             style={{
               clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
             }}
           >
             <Image
               src={activeSpace.beforeImage}
-              alt={`${activeSpace.title} en obra gris`}
+              alt={`${activeSpace.title} vacío sin amueblar`}
               fill
               priority
-              className="object-cover object-center filter contrast-[1.12]"
+              className="object-cover object-center filter contrast-[1.05]"
             />
             {/* Before Label Badge */}
             <div className="absolute top-6 left-6 z-20 px-3.5 py-1.5 bg-[#0d0d0e]/85 backdrop-blur-md border border-white/30 text-[11px] font-mono uppercase tracking-widest text-[#e8e4dc]">
-              [OBRA GRIS: DEMOLICIÓN & ESTRUCTURA]
+              [ANTES: DEPARTAMENTO VACÍO]
             </div>
           </div>
 
-          {/* Vertical Dividing Line & Brass Slider Handle */}
+          {/* Dividing Vertical Line and Handle */}
           <div
             className="absolute top-0 bottom-0 z-30 w-1 bg-[#c5a880] shadow-[0_0_20px_rgba(197,168,128,0.8)] pointer-events-none"
             style={{ left: `${sliderPosition}%` }}
           >
-            {/* Center Circular Tactile Handle */}
             <div
               onMouseDown={handleMouseDown}
               onTouchStart={handleMouseDown}
               className="pointer-events-auto absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-[#0d0d0e] border-2 border-[#c5a880] flex items-center justify-center text-[#c5a880] shadow-2xl hover:scale-110 active:scale-95 transition-transform cursor-ew-resize"
-              title="Arrastra a los lados para comparar"
+              title="Arrastra para comparar el departamento vacío vs terminado"
             >
               <MoveHorizontal className="w-5 h-5" />
             </div>
@@ -195,18 +194,17 @@ export function BeforeAfterSlider() {
                       ? "bg-[#18181b]/95 border-white/60 text-white"
                       : "bg-[#0d0d0e]/95 border-[#c5a880] text-[#c5a880]"
                   }`}
-                  aria-label="Ver detalle de transformación"
+                  aria-label="Ver detalle de intervención"
                 >
                   !
                 </button>
 
-                {/* Popover */}
                 {activeAnnotation === ann.id && (
                   <div className="absolute bottom-9 left-1/2 -translate-x-1/2 w-72 sm:w-80 p-4 bg-[#131315]/98 border border-[#c5a880]/60 backdrop-blur-xl shadow-2xl z-40 rounded-xs text-left">
                     <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
                       <div className="flex items-center space-x-1">
                         <Info className="w-3 h-3" />
-                        <span>Transformación Real</span>
+                        <span>Detalle de Interiorismo</span>
                       </div>
                       <button
                         onClick={() => setActiveAnnotation(null)}
@@ -217,28 +215,25 @@ export function BeforeAfterSlider() {
                     </div>
 
                     <div className="mt-2 space-y-2 text-xs font-sans">
-                      {/* Before Description */}
                       <div className="p-2 bg-white/[0.02] border-l-2 border-white/30">
                         <div className="text-[10px] font-mono text-white/50 uppercase">
-                          En Obra Gris:
+                          En el Espacio Vacío:
                         </div>
                         <div className="font-semibold text-white/90">{ann.beforeTitle}</div>
                         <div className="text-white/60 text-[11px] mt-0.5">{ann.beforeDesc}</div>
                       </div>
 
-                      {/* After Description */}
                       <div className="p-2 bg-[#9d7e53]/10 border-l-2 border-[#c5a880]">
                         <div className="text-[10px] font-mono text-[#c5a880] uppercase">
-                          Entrega Final:
+                          Con el Diseño de Vanden:
                         </div>
                         <div className="font-semibold text-[#f4f3ef]">{ann.afterTitle}</div>
                         <div className="text-white/80 text-[11px] mt-0.5">{ann.afterDesc}</div>
                       </div>
 
-                      {/* Human Benefit Highlight */}
                       <div className="p-2 bg-[#c5a880]/15 border border-[#c5a880]/30 text-[11px] font-sans text-[#e8e4dc]">
                         <span className="font-semibold text-[#c5a880] block text-[10px] font-mono uppercase">
-                          Lo que ganas tú como comprador:
+                          Lo que ganas tú como habitante:
                         </span>
                         {ann.humanBenefit}
                       </div>
@@ -250,44 +245,44 @@ export function BeforeAfterSlider() {
           })}
         </div>
 
-        {/* Bottom Metrics Bar */}
+        {/* Bottom Feature Cards */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Garantía Anti-Goteras</span>
+              <Sofa className="w-3.5 h-3.5 text-[#9d7e53]" />
+              <span>Mobiliario a la Medida Exacta</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Cero Vicios Ocultos
+              Aprovechamiento Total
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Probamos la fontanería a alta presión durante 48 horas continuas antes de cerrar cualquier pared.
+              Diseñamos sofás, clósets y libreros milimétricamente adaptados a la geometría de tu departamento.
             </p>
           </div>
 
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
               <Sparkles className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Muros 100% Rectos</span>
+              <span>Luz Cálida sin Deslumbramientos</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Alineación con Láser 3D
+              Iluminación que Abraza
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Tus muebles, cuadros y cortinas encajan sin desajustes ni ranuras chuecas.
+              Eliminamos los focos fríos de techo para crear una iluminación indirecta y relajante al 100%.
             </p>
           </div>
 
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
-              <MoveHorizontal className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Desliza para Comparar</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#9d7e53]" />
+              <span>Entrega Llave en Mano</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Toca o Arrastra el Centro
+              Cero Esfuerzo para Ti
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Mueve el selector para ver la transición directa entre el ladrillo y el lujo terminado.
+              Te entregamos tu hogar completamente amueblado, limpio y listo para disfrutar con tu familia.
             </p>
           </div>
         </div>

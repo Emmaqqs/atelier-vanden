@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { tactileAudio } from "@/utils/audio";
-import { Calculator, ArrowRight, Clock, Users, ShieldCheck, Sparkles, Building, Home, Store } from "lucide-react";
+import { ArrowRight, Clock, Users, ShieldCheck, Sparkles, Building, Home, Layout } from "lucide-react";
+import { useViewMode } from "@/context/ViewModeContext";
 
 interface EstimatorWizardProps {
   onScheduleWithData: (data: {
@@ -14,57 +15,57 @@ interface EstimatorWizardProps {
 }
 
 export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
+  const { mode } = useViewMode();
   const [propertyType, setPropertyType] = useState<string>("departamento");
-  const [area, setArea] = useState<number>(240); // m2
-  const [intervention, setIntervention] = useState<string>("reforma_integral");
+  const [area, setArea] = useState<number>(180); // m2
+  const [intervention, setIntervention] = useState<string>("integral");
 
   const propertyTypes = [
     { id: "departamento", label: "Departamento / Penthouse", icon: Building },
-    { id: "casa", label: "Casa Unifamiliar / Villa", icon: Home },
-    { id: "comercial", label: "Galería / Espacio Comercial", icon: Store },
+    { id: "casa", label: "Casa o Residencia", icon: Home },
+    { id: "estancia", label: "Área Específica (Sala / Suite)", icon: Layout },
   ];
 
   const interventions = [
     {
-      id: "interiorismo",
-      label: "Interiorismo Táctil & Acabados",
-      desc: "Revestimientos de microcemento, lambrines de nogal, iluminación rasante y carpintería a medida sin alteración estructural.",
+      id: "estilismo",
+      label: "Mobiliario, Textiles & Iluminación",
+      desc: "Selección y curaduría de sofás a medida, tapetes de lana, cortinas de lino, lámparas de diseño y piezas de arte sin tocar muros.",
       multiplier: 1.0,
-      weeksFactor: 0.08,
-      costMin: 18000,
-      costMax: 26000,
+      weeksFactor: 0.04,
+      costMin: 12000,
+      costMax: 18000,
     },
     {
-      id: "reforma_integral",
-      label: "Reforma Integral (Albañilería + MEP)",
-      desc: "Demolición selectiva, renovación total de tuberías, cableado estructurado, domótica, nivelación de pisos y carpinterías integradas.",
-      multiplier: 1.45,
-      weeksFactor: 0.12,
-      costMin: 28000,
-      costMax: 42000,
+      id: "integral",
+      label: "Interiorismo Integral & Ebanistería",
+      desc: "Lambrines de nogal, armarios empotrados a medida, plafones con luz indirecta 2700K, microcemento y amueblado de autor completo.",
+      multiplier: 1.5,
+      weeksFactor: 0.06,
+      costMin: 22000,
+      costMax: 35000,
     },
     {
-      id: "obra_nueva",
-      label: "Obra Nueva / Llave en Mano Completa",
-      desc: "Desde cimentación, estructura de concreto aparente o acero, cerramientos, instalaciones completas hasta entrega llave en mano.",
+      id: "transformacion",
+      label: "Transformación Total (Cocina + Baños + Ebanistería)",
+      desc: "Rediseño de cocina con isla de cuarcita, baños en mármol, puertas pivotantes ocultas, ebanistería integral y decoración llave en mano.",
       multiplier: 2.1,
-      weeksFactor: 0.18,
-      costMin: 45000,
-      costMax: 68000,
+      weeksFactor: 0.08,
+      costMin: 38000,
+      costMax: 55000,
     },
   ];
 
   const selectedInterventionObj =
     interventions.find((i) => i.id === intervention) || interventions[1];
 
-  // Parametric calculations
   const estimatedWeeks = Math.max(
-    12,
-    Math.round(area * selectedInterventionObj.weeksFactor + 6)
+    6,
+    Math.round(area * selectedInterventionObj.weeksFactor + 4)
   );
   const estimatedCrew = Math.max(
-    6,
-    Math.round((area / 40) * (selectedInterventionObj.multiplier * 0.85))
+    4,
+    Math.round((area / 50) * (selectedInterventionObj.multiplier * 0.9))
   );
 
   const estimatedMinTotal = (area * selectedInterventionObj.costMin).toLocaleString("es-MX");
@@ -73,7 +74,7 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
   const handleAreaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = Number(e.target.value);
     setArea(val);
-    if (val % 50 === 0) {
+    if (val % 30 === 0) {
       tactileAudio.playClick(1800, 0.01);
     }
   };
@@ -99,15 +100,19 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
           <div>
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Módulo 05 / Herramienta de Planificación Paramétrica</span>
+              <span>Módulo 05 / Planificador de Proyecto</span>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              Calculador de Estimación de Obra
+              Calculador de Interiorismo
             </h2>
+            <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
+              {mode === "habitable"
+                ? "“Conoce los tiempos y alcances estimados para renovar tu departamento sin compromiso.”"
+                : "“Estimación paramétrica de partidas de interiorismo, ebanistería fija y mobiliario.”"}
+            </p>
           </div>
           <p className="max-w-md text-sm text-[#e8e4dc]/70 font-sans leading-relaxed">
-            Obtén una previsión preliminar basada en nuestra base de datos de rendimiento de cuadrilla
-            y costos de construcción real llave en mano.
+            Obtén una previsión transparente de semanas de diseño, fabricación en taller y presupuesto estimado con muebles a medida incluidos.
           </p>
         </div>
 
@@ -115,7 +120,7 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 text-left">
           {/* Controls: Left 7 Columns */}
           <div className="lg:col-span-7 space-y-8 bg-[#121214] p-6 sm:p-8 border border-white/10">
-            {/* Step 1: Property Typology */}
+            {/* Step 1: Typology */}
             <div>
               <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
                 <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
@@ -160,27 +165,27 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
                   <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
                     02
                   </span>
-                  <span>Superficie de Intervención</span>
+                  <span>Superficie a Diseñar</span>
                 </div>
                 <div className="font-editorial text-2xl text-[#c5a880] font-medium">
-                  {area} <span className="text-sm font-mono text-white/50">m² útiles</span>
+                  {area} <span className="text-sm font-mono text-white/50">m² de interiorismo</span>
                 </div>
               </div>
 
               <input
                 type="range"
-                min={80}
-                max={1200}
-                step={20}
+                min={40}
+                max={700}
+                step={10}
                 value={area}
                 onChange={handleAreaChange}
                 className="temp-slider w-full cursor-pointer"
               />
 
               <div className="flex justify-between text-[10px] font-mono text-white/40 mt-2">
-                <span>80 m² (Loft / Apartamento)</span>
-                <span>400 m² (Penthouse)</span>
-                <span>1,200 m² (Residencia Grande)</span>
+                <span>40 m² (Área Social / Recámara)</span>
+                <span>200 m² (Departamento Completo)</span>
+                <span>700 m² (Residencia Grande)</span>
               </div>
             </div>
 
@@ -190,7 +195,7 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
                 <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
                   03
                 </span>
-                <span>Nivel de Intervención</span>
+                <span>Alcance del Proyecto</span>
               </div>
 
               <div className="space-y-3">
@@ -231,16 +236,15 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
 
           {/* Results Card: Right 5 Columns */}
           <div className="lg:col-span-5 flex flex-col justify-between bg-[#151518] p-6 sm:p-8 border border-[#c5a880]/40 shadow-2xl relative overflow-hidden">
-            {/* Background CAD grid */}
             <div className="absolute inset-0 arch-grid-pattern opacity-30 pointer-events-none" />
 
             <div className="relative z-10 space-y-6">
               <div className="border-b border-white/10 pb-4">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] block mb-1">
-                  Diagnóstico Preliminar de Ejecución
+                  Diagnóstico Preliminar de Interiorismo
                 </span>
                 <h4 className="font-editorial text-2xl sm:text-3xl text-[#f4f3ef] font-medium">
-                  Parámetros Estimados
+                  Tiempos & Estimación
                 </h4>
               </div>
 
@@ -250,7 +254,7 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
                   <Clock className="w-5 h-5 text-[#9d7e53]" />
                   <div>
                     <span className="text-[10px] font-mono text-white/40 uppercase block">
-                      TIEMPO DE OBRA ESTIMADO:
+                      TIEMPO TOTAL DEL PROYECTO:
                     </span>
                     <span className="text-white font-editorial text-xl">
                       {estimatedWeeks} semanas
@@ -262,44 +266,43 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
                 </span>
               </div>
 
-              {/* Crew Size */}
+              {/* Team Size */}
               <div className="p-4 bg-white/[0.03] border border-white/10 flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <Users className="w-5 h-5 text-[#9d7e53]" />
                   <div>
                     <span className="text-[10px] font-mono text-white/40 uppercase block">
-                      CUADRILLA SIMULTÁNEA:
+                      EQUIPO DEDICADO:
                     </span>
                     <span className="text-white font-editorial text-xl">
-                      {estimatedCrew} especialistas
+                      {estimatedCrew} interioristas & ebanistas
                     </span>
                   </div>
                 </div>
-                <span className="text-[11px] font-mono text-[#c5a880]">In-situ permanente</span>
+                <span className="text-[11px] font-mono text-[#c5a880]">Fabricación propia</span>
               </div>
 
-              {/* Estimated Parametric Investment */}
+              {/* Estimated Investment Range */}
               <div className="p-4 bg-[#9d7e53]/10 border border-[#9d7e53]/30 space-y-1">
                 <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-wider block">
-                  RANGO DE INVERSIÓN ESTIMADO (MXN):
+                  RANGO ESTIMADO DE INTERIORISMO (MXN):
                 </span>
                 <div className="font-editorial text-2xl sm:text-3xl text-white font-medium">
                   ${estimatedMinTotal} – ${estimatedMaxTotal}
                 </div>
                 <p className="text-[10px] font-mono text-white/50 pt-1">
-                  Incluye honorarios arquitectónicos ejecutivos, cuadrilla calificada, suministros y
-                  supervisión técnica DRO.
+                  Incluye proyecto de diseño 3D, ebanistería a medida, plafones con iluminación indirecta, revestimientos y selección de mobiliario.
                 </p>
               </div>
 
               <div className="text-xs font-sans text-white/60 space-y-1">
                 <div className="flex items-center space-x-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#9d7e53]" />
-                  <span>Catálogo de conceptos a precio alzado cerrado.</span>
+                  <span>Presupuesto cerrado por escrito antes de comenzar.</span>
                 </div>
                 <div className="flex items-center space-x-1.5">
                   <Sparkles className="w-4 h-4 text-[#9d7e53]" />
-                  <span>Supervisión directa 1:1 por directores socios.</span>
+                  <span>Un solo interlocutor: cero molestias de obra para ti.</span>
                 </div>
               </div>
             </div>
@@ -309,7 +312,7 @@ export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
                 onClick={handleFinishAndSchedule}
                 className="w-full py-4 px-6 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs uppercase tracking-widest font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-lg"
               >
-                <span>Agendar Inspección con estos Datos</span>
+                <span>Agendar Asesoría con estos Datos</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

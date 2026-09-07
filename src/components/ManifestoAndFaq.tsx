@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import { FAQ_ITEMS } from "@/data/studioData";
 import { tactileAudio } from "@/utils/audio";
-import { Plus, Minus, FileCheck, Compass, Shield, ArrowUpRight } from "lucide-react";
+import { Plus, Minus, HeartHandshake } from "lucide-react";
+import { useViewMode } from "@/context/ViewModeContext";
 
 export function ManifestoAndFaq() {
+  const { mode } = useViewMode();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const toggleFaq = (idx: number) => {
@@ -24,49 +26,46 @@ export function ManifestoAndFaq() {
           <div className="lg:col-span-5">
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Manifiesto de Autor</span>
+              <span>Filosofía de Atelier Vanden</span>
             </div>
             <h2 className="font-editorial text-4xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight leading-[1.05]">
-              Por qué no separar el lápiz del martillo.
+              {mode === "habitable"
+                ? "Por qué diseñamos y fabricamos tus muebles."
+                : "La indivisibilidad del diseño y la ebanistería."}
             </h2>
             <div className="mt-6 text-xs font-mono text-white/40 uppercase tracking-widest">
-              ARQ. MATEO VANDEN • SOCIO DIRECTOR
+              MATEO VANDEN • SOCIO FUNDADOR & INTERIORISTA
             </div>
           </div>
 
           <div className="lg:col-span-7 space-y-6 text-[#e8e4dc]/85 font-sans leading-relaxed text-base sm:text-lg font-light">
             <p className="first-letter:font-editorial first-letter:text-5xl first-letter:text-[#c5a880] first-letter:float-left first-letter:mr-3 first-letter:leading-none">
-              La arquitectura contemporánea sufre de una fractura artificial: el despacho concibe en
-              la pulcritud del render digital y un contratista ajeno intenta interpretar la escala
-              con cuadrillas sin apego a la visión. El resultado son juntas defectuosas, materiales
-              sustituidos por ahorro y un diálogo roto entre diseñador y cliente.
+              {mode === "habitable"
+                ? "La mayoría de los decoradores te entregan una lista de compras para que vayas a tiendas departamentales a buscar piezas que casi caben. El resultado son cables colgando, maderas que no combinan y muebles que saturan tu sala."
+                : "La disociación tradicional entre el proyectista de interiores y los fabricantes de mobiliario genera discrepancias dimensionales y acabados heterogéneos que arruinan la pureza formal del proyecto."}
             </p>
             <p>
-              En Atelier Vanden creemos en la figura histórica del maestro de obras. No enviamos un
-              dossier a licitación pública: nuestros propios carpinteros cortan el nogal en nuestro
-              taller, nuestros marmolistas repasan a mano el inglete a 45° y nuestros arquitectos
-              directores pasan más horas con botas de seguridad en el polvo que detrás de una
-              pantalla.
+              {mode === "habitable"
+                ? "En Atelier Vanden creemos en el diseño integral: concebimos la iluminación, aplicamos paredes continuas y fabricamos en nuestro taller de ebanistería cada lambrín, sofá y repisa a la medida exacta de tu vida. Cero intermediarios, cero frustraciones."
+                : "Diseñamos al milímetro cada unión, ensamblamos en seco en taller y coordinamos el montaje in-situ bajo estándares de tolerancia continua de 2.5 mm."}
             </p>
             <p className="text-sm font-mono text-[#c5a880] pt-2">
-              &ldquo;El silencio visual sólo se consigue cuando la técnica constructiva es tan
-              rigurosa que desaparece.&rdquo;
+              &ldquo;El verdadero lujo no es lo que compras en una tienda; es el espacio creado a tu medida donde cada día se siente en paz.&rdquo;
             </p>
           </div>
         </div>
 
-        {/* 2. TECHNICAL & LOGISTICS FAQ ACCORDION */}
+        {/* 2. FAQ ACCORDION */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 text-left">
           <div className="lg:col-span-4">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] block mb-2">
-              Certeza Jurídica & Operativa
+              Claridad y Confianza
             </span>
             <h3 className="font-editorial text-3xl sm:text-4xl text-[#f4f3ef] font-normal mb-4">
-              Preguntas Frecuentes de Obra & Permisos
+              Preguntas Frecuentes
             </h3>
             <p className="text-xs text-white/60 font-sans leading-relaxed">
-              Transparencia contractual absoluta en normatividad municipal, control de riesgos,
-              pólizas de seguro y mantenimiento de largo plazo.
+              Resolvemos todas tus dudas sobre nuestro proceso de diseño de interiores, fabricación a medida y tiempos de entrega.
             </p>
           </div>
 

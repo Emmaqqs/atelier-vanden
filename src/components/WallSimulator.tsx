@@ -22,7 +22,9 @@ import {
   Plus,
   Trash2,
   HeartHandshake,
-  Image as ImageIcon,
+  Edit3,
+  Sofa,
+  Eye,
 } from "lucide-react";
 import {
   WALL_FINISHES,
@@ -37,7 +39,9 @@ interface UserPin {
   id: string;
   x: number; // percentage
   y: number; // percentage
+  title: string;
   text: string;
+  category: string;
 }
 
 interface PlacedDecor {
@@ -51,7 +55,7 @@ export function WallSimulator() {
   const { mode } = useViewMode();
   const [activeTab, setActiveTab] = useState<"catalogo" | "mi_espacio">("catalogo");
 
-  // Catalog tab states
+  // Tab 1: Catalog states
   const [selectedFinish, setSelectedFinish] = useState<WallFinish>(WALL_FINISHES[0]);
   const [kelvin, setKelvin] = useState<number>(3200); // 2200K to 4500K
   const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
@@ -60,20 +64,50 @@ export function WallSimulator() {
   const [macroZoom, setMacroZoom] = useState<boolean>(false);
   const [dossierOpen, setDossierOpen] = useState<boolean>(false);
 
-  // "Mi Espacio" custom photo & drag and drop states
+  // Tab 2: "Mi Espacio" Custom Room Simulator states
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [selectedPresetRoom, setSelectedPresetRoom] = useState<string>(PRESET_ROOMS[0].image);
-  const [customFinishOverlay, setCustomFinishOverlay] = useState<WallFinish>(WALL_FINISHES[0]);
-  const [overlayOpacity, setOverlayOpacity] = useState<number>(45);
-  const [userPins, setUserPins] = useState<UserPin[]>([]);
+  const [customFinishOverlay, setCustomFinishOverlay] = useState<WallFinish | null>(null);
+  const [overlayOpacity, setOverlayOpacity] = useState<number>(35);
+
+  // Custom User Pins
+  const [userPins, setUserPins] = useState<UserPin[]>([
+    {
+      id: "pin-initial-1",
+      x: 35,
+      y: 45,
+      title: "Muro de Acento",
+      text: "Quiero revestir este muro en madera de nogal con luz indirecta oculta.",
+      category: "Ebanistería",
+    },
+  ]);
   const [isPinModeActive, setIsPinModeActive] = useState<boolean>(false);
-  const [newPinText, setNewPinText] = useState<string>("");
-  const [placedDecors, setPlacedDecors] = useState<PlacedDecor[]>([]);
+  const [pendingPinCoords, setPendingPinCoords] = useState<{ x: number; y: number } | null>(null);
+  const [pinDialogTitle, setPinDialogTitle] = useState<string>("");
+  const [pinDialogText, setPinDialogText] = useState<string>("");
+  const [pinDialogCategory, setPinDialogCategory] = useState<string>("Muebles a Medida");
+  const [activePinId, setActivePinId] = useState<string | null>(null);
+
+  // Placed Drag-and-Drop Decor Items
+  const [placedDecors, setPlacedDecors] = useState<PlacedDecor[]>([
+    {
+      instanceId: "decor-default-1",
+      decor: DECOR_OBJECTS[0], // Lámpara de latón
+      x: 80,
+      y: 160,
+    },
+    {
+      instanceId: "decor-default-2",
+      decor: DECOR_OBJECTS[1], // Sillón lounge
+      x: 320,
+      y: 200,
+    },
+  ]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const customCanvasRef = useRef<HTMLDivElement>(null);
 
-  // Compute lighting tone based on Kelvin (2200K = warm candle/amber, 4500K = cool white)
+  // Lighting computation for standard catalog
   const getLightingStyle = () => {
     const norm = (kelvin - 2200) / (4500 - 2200);
     const r = Math.round(255 - norm * 55);
@@ -101,24 +135,7 @@ export function WallSimulator() {
     }
   };
 
-  const toggleXRay = () => {
-    tactileAudio.playMechanicalSnap();
-    setXRayMode(!xRayMode);
-    if (explodedView) setExplodedView(false);
-  };
-
-  const toggleExploded = () => {
-    tactileAudio.playMechanicalSnap();
-    setExplodedView(!explodedView);
-    if (xRayMode) setXRayMode(false);
-  };
-
-  const toggleMacro = () => {
-    tactileAudio.playClick(1600);
-    setMacroZoom(!macroZoom);
-  };
-
-  // Custom Image Upload Handler
+  // Upload own photo
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -132,35 +149,47 @@ export function WallSimulator() {
     reader.readAsDataURL(file);
   };
 
-  // Click on Canvas to Add Pin
+  // Click on Canvas to trigger Pin Creation Modal
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isPinModeActive || !customCanvasRef.current) return;
     const rect = customCanvasRef.current.getBoundingClientRect();
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
 
-    const pinText = newPinText.trim() || `Intervención en ${customFinishOverlay.name.split(" ")[0]}`;
+    setPendingPinCoords({ x, y });
+    setPinDialogTitle("");
+    setPinDialogText("");
+    tactileAudio.playClick(1700);
+  };
+
+  // Save new user pin
+  const handleSavePin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingPinCoords) return;
+
     const newPin: UserPin = {
       id: `pin-${Date.now()}`,
-      x,
-      y,
-      text: pinText,
+      x: pendingPinCoords.x,
+      y: pendingPinCoords.y,
+      title: pinDialogTitle.trim() || "Nueva Idea de Diseño",
+      text: pinDialogText.trim() || "Modificar acabado o amueblado en esta zona.",
+      category: pinDialogCategory,
     };
 
     setUserPins((prev) => [...prev, newPin]);
-    tactileAudio.playClick(1700);
-    setNewPinText("");
+    tactileAudio.playMechanicalSnap();
+    setPendingPinCoords(null);
     setIsPinModeActive(false);
   };
 
-  // Add Decor Object onto the Canvas
+  // Add Decor piece to canvas
   const handleAddDecor = (decor: DecorObject) => {
     tactileAudio.playClick(1500);
     const newPlaced: PlacedDecor = {
       instanceId: `decor-${Date.now()}`,
       decor,
-      x: 100 + placedDecors.length * 30,
-      y: 120 + placedDecors.length * 20,
+      x: 120 + (placedDecors.length % 3) * 60,
+      y: 150 + (placedDecors.length % 2) * 40,
     };
     setPlacedDecors((prev) => [...prev, newPlaced]);
   };
@@ -186,14 +215,21 @@ export function WallSimulator() {
           <div>
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Módulo 01 / Materialoteca & Simulador Espacial</span>
+              <span>Módulo 01 / Materialoteca & Simulador de Espacio</span>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              Muro Interactivo & Ficha de Mano de Obra
+              {mode === "habitable"
+                ? "Diseña y Experimenta con tu Espacio"
+                : "Muro Táctil & Simulador Espacial"}
             </h2>
+            <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
+              {mode === "habitable"
+                ? "“Prueba cómo lucirían los acabados y muebles en tu propio departamento antes de comenzar.”"
+                : "“Laboratorio de materialidad: coeficientes acústicos, reflectancia lumínica y ebanistería.”"}
+            </p>
           </div>
 
-          {/* Primary View Switcher: Catálogo Vanden vs Pruébalo en tu Propio Espacio */}
+          {/* Primary View Switcher: Catálogo vs Mi Espacio */}
           <div className="flex items-center p-1 bg-[#161619] border border-white/10 text-xs font-mono">
             <button
               onClick={() => {
@@ -206,7 +242,7 @@ export function WallSimulator() {
                   : "text-white/60 hover:text-white"
               }`}
             >
-              Catálogo Táctil
+              Catálogo de Muros
             </button>
             <button
               onClick={() => {
@@ -220,7 +256,7 @@ export function WallSimulator() {
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Pruébalo en tu Muro / Sube Foto</span>
+              <span>Simulador en tu Departamento</span>
             </button>
           </div>
         </div>
@@ -294,35 +330,10 @@ export function WallSimulator() {
                 {/* Simulator Mode Toggles */}
                 <div className="flex items-center space-x-2">
                   <button
-                    onClick={toggleXRay}
-                    className={`flex items-center space-x-1.5 px-3 py-1.5 border rounded-xs transition-colors cursor-pointer ${
-                      xRayMode
-                        ? "bg-[#38bdf8]/20 border-[#38bdf8] text-[#38bdf8]"
-                        : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white"
-                    }`}
-                  >
-                    <Scan className="w-3.5 h-3.5" />
-                    <span className="text-[10px] uppercase font-semibold">
-                      {xRayMode ? "Rayos X (Activo)" : "Estructura Oculta"}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={toggleExploded}
-                    className={`flex items-center space-x-1.5 px-3 py-1.5 border rounded-xs transition-colors cursor-pointer ${
-                      explodedView
-                        ? "bg-[#9d7e53]/30 border-[#c5a880] text-[#c5a880]"
-                        : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white"
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                    <span className="text-[10px] uppercase font-semibold">
-                      {explodedView ? "Cerrar Capas" : "Capas 3D"}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={toggleMacro}
+                    onClick={() => {
+                      tactileAudio.playClick(1600);
+                      setMacroZoom(!macroZoom);
+                    }}
                     className={`flex items-center space-x-1.5 px-3 py-1.5 border rounded-xs transition-colors cursor-pointer ${
                       macroZoom
                         ? "bg-[#9d7e53]/30 border-[#c5a880] text-[#c5a880]"
@@ -331,7 +342,7 @@ export function WallSimulator() {
                   >
                     <ZoomIn className="w-3.5 h-3.5" />
                     <span className="text-[10px] uppercase font-semibold">
-                      {macroZoom ? "Vista General" : "Zoom 4K"}
+                      {macroZoom ? "Vista General" : "Zoom Textura"}
                     </span>
                   </button>
 
@@ -343,234 +354,108 @@ export function WallSimulator() {
                     className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-semibold rounded-xs transition-colors cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
-                    <span className="text-[10px] uppercase">Dossier PDF</span>
+                    <span className="text-[10px] uppercase">Ficha Técnica</span>
                   </button>
                 </div>
               </div>
 
               {/* Viewport Canvas */}
               <div className="relative h-[480px] sm:h-[560px] w-full overflow-hidden">
-                {!xRayMode && !explodedView && (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${selectedFinish.id}-${macroZoom ? "macro" : "normal"}`}
-                      initial={{ opacity: 0.3, filter: "blur(4px)" }}
-                      animate={{ opacity: 1, filter: "blur(0px)" }}
-                      exit={{ opacity: 0.3 }}
-                      transition={{ duration: 0.6, ease: "easeInOut" }}
-                      className="relative w-full h-full"
-                    >
-                      <Image
-                        src={macroZoom ? selectedFinish.macroImage : selectedFinish.textureImage}
-                        alt={selectedFinish.name}
-                        fill
-                        className={`object-cover object-center transition-transform duration-700 ${
-                          macroZoom ? "scale-125" : "scale-100"
-                        }`}
-                      />
-
-                      {/* Lighting Filter */}
-                      <div
-                        className="absolute inset-0 pointer-events-none transition-all duration-300"
-                        style={getLightingStyle()}
-                      />
-
-                      {/* Vignette Shadow */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
-
-                      {/* Hotspots */}
-                      {!macroZoom &&
-                        selectedFinish.hotspots.map((hs) => (
-                          <div
-                            key={hs.id}
-                            style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-                            className="absolute z-30 -translate-x-1/2 -translate-y-1/2"
-                          >
-                            <button
-                              onClick={() => {
-                                tactileAudio.playClick(1900);
-                                setActiveHotspot(activeHotspot === hs.id ? null : hs.id);
-                              }}
-                              data-cursor="INSPECCIONAR"
-                              className="group relative flex items-center justify-center cursor-pointer"
-                              aria-label={`Inspeccionar ${hs.title}`}
-                            >
-                              <span className="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-[#c5a880] opacity-40"></span>
-                              <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-[#0d0d0e]/90 border border-[#c5a880] text-[#c5a880] shadow-lg text-[10px] font-mono font-bold transition-transform group-hover:scale-125">
-                                +
-                              </span>
-                            </button>
-
-                            <AnimatePresence>
-                              {activeHotspot === hs.id && (
-                                <motion.div
-                                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: 5, scale: 0.95 }}
-                                  className="absolute top-8 left-1/2 -translate-x-1/2 w-68 p-4 bg-[#131315]/98 border border-[#c5a880]/60 backdrop-blur-xl shadow-2xl z-40 rounded-xs text-left"
-                                >
-                                  <div className="flex items-center justify-between mb-1.5">
-                                    <span className="text-[9px] font-mono uppercase tracking-widest text-[#c5a880]">
-                                      {mode === "habitable" ? "Beneficio para tu Hogar" : "Punto de Control Técnico"}
-                                    </span>
-                                    <button
-                                      onClick={() => setActiveHotspot(null)}
-                                      className="text-white/40 hover:text-white"
-                                    >
-                                      <X className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
-                                  <h5 className="font-editorial text-base font-medium text-[#f4f3ef] mb-1">
-                                    {hs.title}
-                                  </h5>
-                                  <p className="text-[11px] text-[#e8e4dc]/75 font-sans leading-relaxed mb-2">
-                                    {mode === "habitable" ? hs.humanValue : hs.detail}
-                                  </p>
-                                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
-                                    <span className="text-white/40">Especificación:</span>
-                                    <span className="text-[#c5a880] font-semibold">{hs.metric}</span>
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        ))}
-                    </motion.div>
-                  </AnimatePresence>
-                )}
-
-                {/* X-Ray Mode */}
-                {xRayMode && (
+                <AnimatePresence mode="wait">
                   <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="relative w-full h-full bg-[#08121f] blueprint-grid-pattern p-6 flex flex-col justify-between"
+                    key={`${selectedFinish.id}-${macroZoom ? "macro" : "normal"}`}
+                    initial={{ opacity: 0.3, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0.3 }}
+                    transition={{ duration: 0.6, ease: "easeInOut" }}
+                    className="relative w-full h-full"
                   >
-                    <div className="absolute inset-0 opacity-80 pointer-events-none flex">
-                      <div className="w-full h-full flex justify-around">
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                          <div
-                            key={i}
-                            className="w-8 h-full bg-gradient-to-r from-[#1c385c] via-[#2f5a91] to-[#1c385c] border-x border-[#38bdf8]/40"
-                          />
-                        ))}
-                      </div>
-                      <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
-                        <line x1="10%" y1="60%" x2="90%" y2="60%" stroke="#b87333" strokeWidth="6" />
-                        <line x1="45%" y1="10%" x2="45%" y2="90%" stroke="#b87333" strokeWidth="6" />
-                        <line x1="20%" y1="25%" x2="80%" y2="25%" stroke="#38bdf8" strokeWidth="3" strokeDasharray="6 3" />
-                      </svg>
-                    </div>
+                    <Image
+                      src={macroZoom ? selectedFinish.macroImage : selectedFinish.textureImage}
+                      alt={selectedFinish.name}
+                      fill
+                      className={`object-cover object-center transition-transform duration-700 ${
+                        macroZoom ? "scale-125" : "scale-100"
+                      }`}
+                    />
 
-                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-                      <div className="p-3.5 bg-[#0a1526]/90 border border-[#38bdf8]/60 backdrop-blur-md">
-                        <span className="text-[9px] font-mono text-[#38bdf8] uppercase">
-                          Cero Fugas de Agua
-                        </span>
-                        <div className="font-editorial text-lg text-white font-medium mt-0.5">
-                          Tubería de Cobre Rígido
-                        </div>
-                        <p className="text-[11px] text-white/70 font-sans mt-1">
-                          Probada a 12 kg/cm². Te garantiza que jamás tendrás que romper un muro por goteras ocultas.
-                        </p>
-                      </div>
+                    {/* Lighting Filter */}
+                    <div
+                      className="absolute inset-0 pointer-events-none transition-all duration-300"
+                      style={getLightingStyle()}
+                    />
 
-                      <div className="p-3.5 bg-[#0a1526]/90 border border-[#38bdf8]/60 backdrop-blur-md">
-                        <span className="text-[9px] font-mono text-[#38bdf8] uppercase">
-                          Aislamiento Acústico
-                        </span>
-                        <div className="font-editorial text-lg text-white font-medium mt-0.5">
-                          Lana de Roca Mineral (50 mm)
-                        </div>
-                        <p className="text-[11px] text-white/70 font-sans mt-1">
-                          Absorbe ruidos de habitaciones contiguas para que puedas dormir con total tranquilidad.
-                        </p>
-                      </div>
+                    {/* Vignette Shadow */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
 
-                      <div className="p-3.5 bg-[#0a1526]/90 border border-[#38bdf8]/60 backdrop-blur-md">
-                        <span className="text-[9px] font-mono text-[#38bdf8] uppercase">
-                          Seguridad Eléctrica
-                        </span>
-                        <div className="font-editorial text-lg text-white font-medium mt-0.5">
-                          Conduit Galvanizado PG
-                        </div>
-                        <p className="text-[11px] text-white/70 font-sans mt-1">
-                          Cables protegidos contra calentamiento o roedores. Compatible con domótica KNX.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="relative z-10 flex justify-between items-center text-[11px] font-mono text-[#38bdf8]">
-                      <span>[VISTA DE RAYOS X: LO QUE CONSTRUIMOS DETRÁS DEL MURO]</span>
-                      <button onClick={toggleXRay} className="underline hover:text-white cursor-pointer">
-                        Volver al acabado visible
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Exploded Layers Mode */}
-                {explodedView && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="relative w-full h-full bg-[#121215] arch-grid-pattern p-6 flex flex-col justify-between overflow-y-auto text-left"
-                  >
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                        Despiece por Capas
-                      </span>
-                      <h4 className="font-editorial text-2xl text-white mb-6">
-                        {selectedFinish.name} — Capas de Fijación
-                      </h4>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {selectedFinish.explodedLayers.map((layer, idx) => (
-                          <div
-                            key={idx}
-                            className="p-4 bg-[#18181c] border border-white/10 relative"
+                    {/* Hotspots */}
+                    {!macroZoom &&
+                      selectedFinish.hotspots.map((hs) => (
+                        <div
+                          key={hs.id}
+                          style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
+                          className="absolute z-30 -translate-x-1/2 -translate-y-1/2"
+                        >
+                          <button
+                            onClick={() => {
+                              tactileAudio.playClick(1900);
+                              setActiveHotspot(activeHotspot === hs.id ? null : hs.id);
+                            }}
+                            data-cursor="VER"
+                            className="group relative flex items-center justify-center cursor-pointer"
+                            aria-label={`Inspeccionar ${hs.title}`}
                           >
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 text-[#c5a880] flex items-center justify-center font-mono text-[10px]">
-                                0{idx + 1}
-                              </span>
-                              <span className="text-[10px] font-mono text-[#c5a880]">
-                                {layer.depth}
-                              </span>
-                            </div>
-                            <h5 className="font-editorial text-base text-white font-medium mb-1">
-                              {layer.name}
-                            </h5>
-                            <p className="text-xs text-[#e8e4dc]/70 font-sans leading-relaxed">
-                              {layer.description}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                            <span className="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-[#c5a880] opacity-40"></span>
+                            <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-[#0d0d0e]/90 border border-[#c5a880] text-[#c5a880] shadow-lg text-[10px] font-mono font-bold transition-transform group-hover:scale-125">
+                              +
+                            </span>
+                          </button>
 
-                    <div className="mt-6 flex justify-end">
-                      <button
-                        onClick={toggleExploded}
-                        className="text-[11px] font-mono uppercase text-[#c5a880] hover:underline"
-                      >
-                        Cerrar Capas
-                      </button>
-                    </div>
+                          <AnimatePresence>
+                            {activeHotspot === hs.id && (
+                              <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 5, scale: 0.95 }}
+                                className="absolute top-8 left-1/2 -translate-x-1/2 w-68 p-4 bg-[#131315]/98 border border-[#c5a880]/60 backdrop-blur-xl shadow-2xl z-40 rounded-xs text-left"
+                              >
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#c5a880]">
+                                    {mode === "habitable" ? "Beneficio para tu Hogar" : "Detalle de Taller"}
+                                  </span>
+                                  <button
+                                    onClick={() => setActiveHotspot(null)}
+                                    className="text-white/40 hover:text-white"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                                <h5 className="font-editorial text-base font-medium text-[#f4f3ef] mb-1">
+                                  {hs.title}
+                                </h5>
+                                <p className="text-[11px] text-[#e8e4dc]/75 font-sans leading-relaxed mb-2">
+                                  {mode === "habitable" ? hs.humanValue : hs.detail}
+                                </p>
+                                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
+                                  <span className="text-white/40">Acabado:</span>
+                                  <span className="text-[#c5a880] font-semibold">{hs.metric}</span>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      ))}
                   </motion.div>
-                )}
+                </AnimatePresence>
               </div>
 
-              {/* Bottom Spec Sheet / Human Benefit Banner */}
+              {/* Bottom Feature Box */}
               <div className="p-6 bg-[#131315] border-t border-white/[0.08] text-left">
-                {/* Human Benefit Highlight Box */}
-                <div className="mb-6 p-4 bg-[#18181c] border-l-4 border-[#c5a880] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="p-4 bg-[#18181c] border-l-4 border-[#c5a880] flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-wider text-[#c5a880]">
                       <HeartHandshake className="w-4 h-4 text-[#c5a880]" />
-                      <span>Beneficio para tu Día a Día:</span>
+                      <span>Beneficio para tu Vida Diaria:</span>
                     </div>
                     <div className="font-editorial text-xl text-white font-medium">
                       {selectedFinish.humanBenefit.tagline}
@@ -582,39 +467,11 @@ export function WallSimulator() {
 
                   <div className="space-y-1 text-xs font-mono text-white/70 shrink-0">
                     <div>
-                      • Mantenimiento: <span className="text-[#c5a880]">{selectedFinish.humanBenefit.maintenance}</span>
+                      • Limpieza: <span className="text-[#c5a880]">{selectedFinish.humanBenefit.maintenance}</span>
                     </div>
                     <div>
-                      • Sensación térmica: <span className="text-[#c5a880]">{selectedFinish.humanBenefit.comfortScore}</span>
+                      • Sensación: <span className="text-[#c5a880]">{selectedFinish.humanBenefit.comfortScore}</span>
                     </div>
-                  </div>
-                </div>
-
-                {/* Technical Specs Row */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-[11px]">
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Espesor</div>
-                    <div className="text-white font-medium">{selectedFinish.specs.thickness}</div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Planimetría</div>
-                    <div className="text-[#c5a880] font-medium">{selectedFinish.specs.tolerance}</div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Cuadrilla Oficial</div>
-                    <div className="text-white font-medium">{selectedFinish.specs.crewComposition}</div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Fuego</div>
-                    <div className="text-white font-medium">{selectedFinish.specs.fireRating}</div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Tonalidad</div>
-                    <div className="text-[#c5a880] font-medium">{selectedFinish.specs.colorCode}</div>
-                  </div>
-                  <div className="p-2.5 bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-white/40 text-[9px] uppercase mb-0.5">Proveedor</div>
-                    <div className="text-white font-medium truncate">{selectedFinish.specs.supplier}</div>
                   </div>
                 </div>
               </div>
@@ -622,20 +479,20 @@ export function WallSimulator() {
           </div>
         )}
 
-        {/* TAB 2: PRUÉBALO EN TU MURO / SUBE TU FOTO (Interactive Custom Space Simulator) */}
+        {/* TAB 2: SIMULADOR EN TU DEPARTAMENTO (CUSTOM PHOTO + CUSTOM PIN NOTES + SOLID DRAGGABLE DECOR) */}
         {activeTab === "mi_espacio" && (
           <div className="space-y-6 text-left">
-            {/* Action Bar: Upload or Choose Presets */}
-            <div className="p-4 sm:p-6 bg-[#141417] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            {/* Action Bar */}
+            <div className="p-6 bg-[#141417] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                  Simulador Personalizado
+                  Herramienta de Personalización
                 </span>
                 <h3 className="font-editorial text-2xl text-white font-medium">
-                  Prueba los Acabados Vanden en tu Propia Habitación
+                  Sube la Foto de tu Departamento y Diseña sobre Ella
                 </h3>
-                <p className="text-xs text-white/60 font-sans">
-                  Sube una foto de tu espacio actual o escoge una muestra; añade anotaciones y arrastra piezas decorativas para probar proporciones.
+                <p className="text-xs text-white/70 font-sans max-w-xl">
+                  Carga una foto de tu sala, pared o recámara. Puedes escribir tus propias notas en cualquier punto y arrastrar muebles reales para probar cómo se verían.
                 </p>
               </div>
 
@@ -649,10 +506,10 @@ export function WallSimulator() {
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center space-x-2 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center space-x-2 transition-colors cursor-pointer shadow-lg"
                 >
                   <Upload className="w-4 h-4" />
-                  <span>Subir Foto de mi Espacio</span>
+                  <span>Subir Foto de mi Departamento</span>
                 </button>
 
                 {uploadedImage && (
@@ -661,18 +518,18 @@ export function WallSimulator() {
                       tactileAudio.playClick();
                       setUploadedImage(null);
                     }}
-                    className="px-3 py-2 border border-white/20 text-xs font-mono text-white/60 hover:text-white"
+                    className="px-3.5 py-2 border border-white/20 text-xs font-mono text-white/70 hover:text-white"
                   >
-                    Usar Muestras
+                    Usar Espacio Muestra
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Presets row if no custom image */}
+            {/* Presets selector if no custom photo uploaded */}
             {!uploadedImage && (
-              <div className="flex items-center space-x-3 text-xs font-mono">
-                <span className="text-white/40 uppercase">Espacios Muestra:</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span className="text-white/50 uppercase mr-2">O elige un departamento muestra:</span>
                 {PRESET_ROOMS.map((room) => (
                   <button
                     key={room.id}
@@ -682,7 +539,7 @@ export function WallSimulator() {
                     }}
                     className={`px-3 py-1.5 border transition-colors cursor-pointer ${
                       selectedPresetRoom === room.image
-                        ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10"
+                        ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
                         : "border-white/10 text-white/60 hover:text-white"
                     }`}
                   >
@@ -692,14 +549,24 @@ export function WallSimulator() {
               </div>
             )}
 
-            {/* Main Interactive Canvas Area */}
-            <div className="relative border border-white/10 bg-[#0a0a0b] overflow-hidden shadow-2xl rounded-xs">
-              {/* Canvas Header Controls */}
+            {/* Custom Interactive Canvas */}
+            <div className="relative border border-white/10 bg-[#070708] overflow-hidden shadow-2xl rounded-xs">
+              {/* Canvas Toolbar */}
               <div className="p-3 bg-[#131315] border-b border-white/[0.08] flex flex-wrap items-center justify-between text-xs font-mono gap-4">
-                {/* Finish Overlay Selector */}
+                {/* Finish Tint Selector */}
                 <div className="flex items-center space-x-2">
-                  <span className="text-white/50 text-[10px] uppercase">Aplicar Textura:</span>
+                  <span className="text-white/50 text-[10px] uppercase">Tinte de Muro:</span>
                   <div className="flex space-x-1.5">
+                    <button
+                      onClick={() => setCustomFinishOverlay(null)}
+                      className={`px-2.5 py-1 border text-[11px] cursor-pointer ${
+                        customFinishOverlay === null
+                          ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
+                          : "border-white/10 text-white/60 hover:text-white"
+                      }`}
+                    >
+                      Original
+                    </button>
                     {WALL_FINISHES.map((f) => (
                       <button
                         key={f.id}
@@ -707,9 +574,9 @@ export function WallSimulator() {
                           tactileAudio.playClick();
                           setCustomFinishOverlay(f);
                         }}
-                        className={`px-2.5 py-1 border text-[11px] transition-colors cursor-pointer ${
-                          customFinishOverlay.id === f.id
-                            ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-medium"
+                        className={`px-2.5 py-1 border text-[11px] cursor-pointer ${
+                          customFinishOverlay?.id === f.id
+                            ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
                             : "border-white/10 text-white/60 hover:text-white"
                         }`}
                       >
@@ -719,21 +586,7 @@ export function WallSimulator() {
                   </div>
                 </div>
 
-                {/* Opacity Slider */}
-                <div className="flex items-center space-x-2">
-                  <span className="text-white/50 text-[10px] uppercase">Intensidad:</span>
-                  <input
-                    type="range"
-                    min={10}
-                    max={90}
-                    value={overlayOpacity}
-                    onChange={(e) => setOverlayOpacity(Number(e.target.value))}
-                    className="temp-slider w-24"
-                  />
-                  <span className="text-white/70 w-8">{overlayOpacity}%</span>
-                </div>
-
-                {/* Add Custom Pin Mode Toggle */}
+                {/* Pin Action Button */}
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => {
@@ -743,11 +596,11 @@ export function WallSimulator() {
                     className={`px-3 py-1.5 border flex items-center space-x-1.5 transition-colors cursor-pointer ${
                       isPinModeActive
                         ? "bg-[#c5a880] text-[#0d0d0e] border-[#c5a880] font-semibold"
-                        : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white"
+                        : "bg-white/[0.03] border-white/10 text-white/80 hover:text-white"
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>{isPinModeActive ? "Haz clic sobre el muro..." : "Añadir Nota / Pin"}</span>
+                    <span>{isPinModeActive ? "Haz clic sobre el muro..." : "Escribir Nota / Pin en el Muro"}</span>
                   </button>
 
                   {(userPins.length > 0 || placedDecors.length > 0) && (
@@ -757,8 +610,8 @@ export function WallSimulator() {
                         setUserPins([]);
                         setPlacedDecors([]);
                       }}
-                      className="p-1.5 text-white/40 hover:text-white"
-                      title="Limpiar notas y objetos"
+                      className="p-1.5 border border-white/10 text-white/40 hover:text-red-400 cursor-pointer"
+                      title="Limpiar todo"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -766,127 +619,177 @@ export function WallSimulator() {
                 </div>
               </div>
 
-              {/* Viewport Canvas where user clicks to drop pins and drags decor */}
+              {/* Viewport Canvas */}
               <div
                 ref={customCanvasRef}
                 onClick={handleCanvasClick}
-                className={`relative h-[480px] sm:h-[580px] w-full overflow-hidden ${
+                className={`relative h-[520px] sm:h-[620px] w-full overflow-hidden ${
                   isPinModeActive ? "cursor-crosshair" : "cursor-default"
                 }`}
               >
-                {/* Base Background Image (Uploaded or Preset) */}
+                {/* 1. Base Room Image */}
                 <Image
                   src={uploadedImage || selectedPresetRoom}
-                  alt="Habitación personalizada"
+                  alt="Foto del departamento"
                   fill
+                  priority
                   className="object-cover object-center"
                 />
 
-                {/* Simulated Material Texture Overlay */}
-                <div
-                  className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-                  style={{
-                    backgroundImage: `url(${customFinishOverlay.textureImage})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    mixBlendMode: "overlay",
-                    opacity: overlayOpacity / 100,
-                  }}
-                />
+                {/* 2. Optional Material Texture Blend Overlay */}
+                {customFinishOverlay && (
+                  <div
+                    className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+                    style={{
+                      backgroundImage: `url(${customFinishOverlay.textureImage})`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      mixBlendMode: "overlay",
+                      opacity: overlayOpacity / 100,
+                    }}
+                  />
+                )}
 
-                {/* Visual indicator when Pin mode is active */}
+                {/* Visual Banner when Pin Mode is active */}
                 {isPinModeActive && (
-                  <div className="absolute top-4 left-4 z-30 px-3 py-1.5 bg-[#c5a880] text-[#0d0d0e] text-xs font-mono font-semibold shadow-lg">
-                    HAZ CLIC EN CUALQUIER PUNTO DEL MURO PARA FIJAR UNA NOTA
+                  <div className="absolute top-4 left-4 z-45 px-3.5 py-1.5 bg-[#c5a880] text-[#0d0d0e] text-xs font-mono font-bold shadow-xl rounded-xs">
+                    HAZ CLIC EN CUALQUIER PUNTO DE TU PARED PARA ESCRIBIR UNA ANOTACIÓN
                   </div>
                 )}
 
-                {/* User Created Custom Pins */}
+                {/* 3. User Written Custom Pins (Z-INDEX 40) */}
                 {userPins.map((pin) => (
                   <div
                     key={pin.id}
                     style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                    className="absolute z-30 -translate-x-1/2 -translate-y-1/2 group"
+                    className="absolute z-40 -translate-x-1/2 -translate-y-1/2"
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#c5a880] text-[#0d0d0e] flex items-center justify-center font-bold text-xs shadow-xl cursor-pointer">
-                      ★
-                    </div>
-                    {/* Pin Note Tooltip */}
-                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-48 p-2.5 bg-[#121214]/95 border border-[#c5a880] text-xs font-sans text-white shadow-2xl rounded-xs">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-[9px] font-mono text-[#c5a880] uppercase">Nota Personal</span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemovePin(pin.id);
-                          }}
-                          className="text-white/40 hover:text-white"
-                        >
-                          ✕
-                        </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        tactileAudio.playClick(1800);
+                        setActivePinId(activePinId === pin.id ? null : pin.id);
+                      }}
+                      className="w-8 h-8 rounded-full bg-[#c5a880] text-[#0d0d0e] border-2 border-white shadow-2xl flex items-center justify-center font-bold text-xs hover:scale-125 transition-transform cursor-pointer"
+                    >
+                      ✎
+                    </button>
+
+                    {/* Popover showing User's ACTUAL WRITTEN TEXT */}
+                    {activePinId === pin.id && (
+                      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-64 p-3.5 bg-[#121215] border border-[#c5a880] shadow-2xl z-50 rounded-xs text-left">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[9px] font-mono text-[#c5a880] uppercase tracking-wider">
+                            {pin.category}
+                          </span>
+                          <div className="flex items-center space-x-1">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemovePin(pin.id);
+                              }}
+                              className="text-white/40 hover:text-red-400 p-0.5"
+                              title="Eliminar pin"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActivePinId(null);
+                              }}
+                              className="text-white/40 hover:text-white p-0.5"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                        <h5 className="font-editorial text-sm font-medium text-white mb-1">
+                          {pin.title}
+                        </h5>
+                        <p className="text-xs text-[#e8e4dc]/85 font-sans leading-relaxed">
+                          {pin.text}
+                        </p>
                       </div>
-                      <p className="text-white/90">{pin.text}</p>
-                    </div>
+                    )}
                   </div>
                 ))}
 
-                {/* Drag and Drop Decorative Objects */}
+                {/* 4. SOLID, CRISP DRAGGABLE DECOR OBJECTS (Z-INDEX 50 - COMPLETELY OPAQUE) */}
                 {placedDecors.map((item) => (
                   <motion.div
                     key={item.instanceId}
                     drag
                     dragConstraints={customCanvasRef}
-                    dragElastic={0.05}
                     dragMomentum={false}
+                    dragElastic={0.02}
                     initial={{ x: item.x, y: item.y }}
-                    className="absolute z-35 group cursor-grab active:cursor-grabbing"
+                    className="absolute z-50 cursor-grab active:cursor-grabbing select-none"
                     style={{ width: item.decor.defaultWidth }}
                   >
-                    <div className="relative border border-white/20 group-hover:border-[#c5a880] bg-black/40 backdrop-blur-xs p-1 shadow-2xl transition-colors">
-                      <div className="relative h-28 w-full overflow-hidden">
+                    {/* Completely Solid, High-Contrast Card with 100% Opacity */}
+                    <div className="bg-[#18181c] border-2 border-[#c5a880] shadow-[0_15px_35px_rgba(0,0,0,0.85)] p-2 rounded-xs">
+                      {/* Drag Handle Bar */}
+                      <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10 text-[9px] font-mono text-white/80">
+                        <span className="flex items-center space-x-1 text-[#c5a880] font-semibold truncate">
+                          <Move className="w-3 h-3 mr-1 shrink-0" />
+                          <span className="truncate">{item.decor.name}</span>
+                        </span>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveDecor(item.instanceId);
+                          }}
+                          className="text-white/40 hover:text-red-400 px-1 py-0.5"
+                          title="Quitar objeto"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      {/* Solid Image */}
+                      <div className="relative h-28 w-full overflow-hidden bg-black rounded-xs">
                         <Image
                           src={item.decor.imageUrl}
                           alt={item.decor.name}
                           fill
-                          className="object-cover"
+                          className="object-cover object-center"
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[9px] font-mono text-white/70 mt-1 px-1">
-                        <span className="truncate">{item.decor.name}</span>
-                        <button
-                          onClick={() => handleRemoveDecor(item.instanceId)}
-                          className="text-white/40 hover:text-red-400 ml-1"
-                        >
-                          ✕
-                        </button>
+                      <div className="text-[9px] font-mono text-white/60 mt-1 text-center truncate">
+                        {item.decor.dimensions} • Arrástrame
                       </div>
                     </div>
                   </motion.div>
                 ))}
               </div>
 
-              {/* Bottom Shelf of Drag and Drop Decor Elements */}
+              {/* Bottom Shelf of Available Furniture & Decor to Place */}
               <div className="p-4 bg-[#141417] border-t border-white/[0.08]">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                    <Move className="w-3.5 h-3.5" />
-                    <span>Piezas Decorativas (Haz clic para colocar y arrastra sobre la pared):</span>
+                    <Sofa className="w-3.5 h-3.5" />
+                    <span>Mobiliario & Piezas de Diseño (Haz clic para colocar sobre tu foto y arrastra):</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   {DECOR_OBJECTS.map((obj) => (
                     <button
                       key={obj.id}
                       onClick={() => handleAddDecor(obj)}
-                      className="flex items-center space-x-3 p-2 bg-[#1a1a1e] hover:bg-[#222228] border border-white/10 hover:border-[#c5a880] transition-colors text-left cursor-pointer"
+                      className="p-2 bg-[#1a1a1e] hover:bg-[#222228] border border-white/10 hover:border-[#c5a880] transition-all text-left flex flex-col justify-between cursor-pointer group"
                     >
-                      <div className="relative w-12 h-12 shrink-0 overflow-hidden border border-white/10">
+                      <div className="relative h-20 w-full overflow-hidden bg-black mb-2 rounded-xs border border-white/10">
                         <Image src={obj.imageUrl} alt={obj.name} fill className="object-cover" />
                       </div>
-                      <div className="flex flex-col truncate">
-                        <span className="text-xs text-white font-medium truncate">{obj.name}</span>
-                        <span className="text-[10px] font-mono text-white/50">{obj.dimensions}</span>
+                      <div>
+                        <span className="text-xs text-white font-medium block truncate group-hover:text-[#c5a880]">
+                          {obj.name}
+                        </span>
+                        <span className="text-[10px] font-mono text-white/50 block">
+                          {obj.dimensions}
+                        </span>
                       </div>
                     </button>
                   ))}
@@ -896,6 +799,88 @@ export function WallSimulator() {
           </div>
         )}
       </div>
+
+      {/* MODAL DIALOG TO WRITE USER'S OWN PIN TEXT */}
+      {pendingPinCoords && (
+        <div className="fixed inset-0 z-60 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#161619] border border-[#c5a880] p-6 shadow-2xl text-left">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#c5a880]">
+                Escribe tu Anotación de Diseño
+              </span>
+              <button
+                onClick={() => setPendingPinCoords(null)}
+                className="text-white/40 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePin} className="space-y-4">
+              <div>
+                <label className="text-xs font-mono text-white/70 block mb-1">
+                  Categoría del cambio:
+                </label>
+                <select
+                  value={pinDialogCategory}
+                  onChange={(e) => setPinDialogCategory(e.target.value)}
+                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
+                >
+                  <option value="Ebanistería & Lambrín">Ebanistería & Lambrín de Madera</option>
+                  <option value="Muebles a Medida">Muebles a Medida (Librero / Clóset)</option>
+                  <option value="Acabado de Muro">Acabado de Muro (Microcemento / Cal)</option>
+                  <option value="Iluminación Indirecta">Iluminación Indirecta & Plafón</option>
+                  <option value="Arte & Decoración">Arte & Decoración</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-mono text-white/70 block mb-1">
+                  Título de tu idea:
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="ej. Librero flotante de nogal"
+                  value={pinDialogTitle}
+                  onChange={(e) => setPinDialogTitle(e.target.value)}
+                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-mono text-white/70 block mb-1">
+                  ¿Qué te gustaría transformar aquí?
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="ej. Quiero que este muro tenga madera corrida y luz rasante para colocar la pantalla sin cables visibles."
+                  value={pinDialogText}
+                  onChange={(e) => setPinDialogText(e.target.value)}
+                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-sans text-white outline-none focus:border-[#c5a880]"
+                />
+              </div>
+
+              <div className="flex justify-end space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingPinCoords(null)}
+                  className="px-4 py-2 text-xs font-mono text-white/60 hover:text-white"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#c5a880] text-[#0d0d0e] font-mono text-xs font-semibold uppercase hover:bg-[#dfcaa8] transition-colors"
+                >
+                  Guardar Pin en el Muro
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Dossier Modal */}
       {dossierOpen && (
@@ -911,16 +896,11 @@ export function WallSimulator() {
             <div className="border-b border-white/10 pb-4 mb-6 flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-mono tracking-widest text-[#c5a880] uppercase">
-                  Atelier Vanden • Dossier Técnico de Materialidad
+                  Atelier Vanden • Dossier de Interiorismo
                 </span>
                 <h3 className="font-editorial text-2xl sm:text-3xl text-white font-medium mt-1">
-                  Hoja de Especificación Constructiva 1:1
+                  Ficha de Acabado y Mobiliario
                 </h3>
-              </div>
-              <div className="text-right hidden sm:block font-mono text-[10px] text-white/40">
-                FECHA: SEPTIEMBRE 2026
-                <br />
-                APROBACIÓN: DRO VANDEN
               </div>
             </div>
 
@@ -937,19 +917,17 @@ export function WallSimulator() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
                 <div className="p-3 bg-white/[0.03] border border-white/10 space-y-1.5">
                   <div className="text-[#c5a880] uppercase tracking-wider text-[10px]">
-                    Propiedades Físicas
+                    Propiedades
                   </div>
                   <div>• Espesor: {selectedFinish.specs.thickness}</div>
-                  <div>• Densidad: {selectedFinish.specs.density}</div>
                   <div>• Color: {selectedFinish.specs.colorCode}</div>
                 </div>
 
                 <div className="p-3 bg-white/[0.03] border border-white/10 space-y-1.5">
                   <div className="text-[#c5a880] uppercase tracking-wider text-[10px]">
-                    Protocolo de Cuadrilla
+                    Instalación
                   </div>
                   <div>• Cuadrilla: {selectedFinish.specs.crewComposition}</div>
-                  <div>• Curado: {selectedFinish.specs.curingTime}</div>
                   <div>• Tolerancia: {selectedFinish.specs.tolerance}</div>
                 </div>
               </div>
@@ -969,7 +947,7 @@ export function WallSimulator() {
                   className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase tracking-wider"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Imprimir / Descargar Dossier</span>
+                  <span>Imprimir / Descargar</span>
                 </button>
               </div>
             </div>
