@@ -4,6 +4,12 @@ export interface WallFinish {
   subtitle: string;
   category: string;
   description: string;
+  humanBenefit: {
+    tagline: string;
+    whyItMatters: string;
+    maintenance: string;
+    comfortScore: string;
+  };
   colorTone: string;
   ambientHex: string;
   shadowHex: string;
@@ -29,6 +35,7 @@ export interface WallFinish {
     title: string;
     detail: string;
     metric: string;
+    humanValue: string;
   }[];
   explodedLayers: {
     name: string;
@@ -36,6 +43,38 @@ export interface WallFinish {
     description: string;
     material: string;
   }[];
+}
+
+export interface BeforeAfterSpace {
+  id: string;
+  title: string;
+  location: string;
+  scope: string;
+  duration: string;
+  beforeImage: string;
+  afterImage: string;
+  summaryBefore: string;
+  summaryAfter: string;
+  humanDifference: string;
+  annotations: {
+    id: string;
+    x: number;
+    y: number;
+    beforeTitle: string;
+    beforeDesc: string;
+    afterTitle: string;
+    afterDesc: string;
+    humanBenefit: string;
+  }[];
+}
+
+export interface DecorObject {
+  id: string;
+  name: string;
+  category: string;
+  dimensions: string;
+  imageUrl: string;
+  defaultWidth: number;
 }
 
 export interface ProjectItem {
@@ -71,6 +110,7 @@ export interface SiteLogEntry {
   phase: string;
   subtitle: string;
   description: string;
+  humanSummary: string;
   crafts: string[];
   metrics: {
     crewCount: number;
@@ -87,6 +127,7 @@ export interface CraftProfile {
   leadTime: string;
   guild: string;
   responsibilities: string;
+  humanRole: string;
   precisionTool: string;
   activeCount: number;
 }
@@ -97,6 +138,7 @@ export interface JointDetail {
   code: string;
   subtitle: string;
   description: string;
+  humanBenefit: string;
   image: string;
   tolerance: string;
   principle: string;
@@ -111,6 +153,12 @@ export const WALL_FINISHES: WallFinish[] = [
     category: "Revestimiento Mineral",
     description:
       "Polímero mineral base cal aérea y cuarzo micronizado aplicado manualmente en cuatro manos cruzadas de 0.8 mm. Sellado con barniz poliuretánico bicomponente mate de poro cerrado con nula absorción capilar.",
+    humanBenefit: {
+      tagline: "Limpieza sin esfuerzo y sensación de amplitud infinita",
+      whyItMatters: "Al no tener ranuras ni boquillas como los azulejos convencionales, la suciedad no se acumula jamás y el espacio se siente el doble de amplio y luminoso.",
+      maintenance: "Se limpia fácilmente con un paño húmedo y jabón neutro. Es 100% impermeable a manchas de café o vino.",
+      comfortScore: "Tacto sedoso natural a temperatura templada",
+    },
     colorTone: "#4b4946",
     ambientHex: "#7a7771",
     shadowHex: "#222120",
@@ -139,6 +187,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Poro Abierto Nivel Cero",
         detail: "Impregnación hidrofugante con siloxano coloidal que repele aceites sin alterar la transpirabilidad del muro.",
         metric: "Absorción < 0.02%",
+        humanValue: "Cero manchas de grasa o líquidos derramados; no absorbe olores de cocina.",
       },
       {
         id: "h-mc-2",
@@ -147,6 +196,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Esquina Viva a 90° Rectificada",
         detail: "Vértice armado con cantonera oculta de fibra de carbono para evitar desportillamientos por impacto accidental.",
         metric: "Tolerancia ±0.2 mm",
+        humanValue: "Las esquinas resisten golpes de maletas o aspiradoras sin desportillarse jamás.",
       },
       {
         id: "h-mc-3",
@@ -155,6 +205,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Transición Piso-Muro sin Zoclo",
         detail: "Regata perimetral negativa de 15x15 mm que permite el despegue visual del plano vertical.",
         metric: "Junta de sombra 15 mm",
+        humanValue: "Diseño minimalista puro; el muro parece flotar elegantemente sobre el piso.",
       },
     ],
     explodedLayers: [
@@ -191,6 +242,12 @@ export const WALL_FINISHES: WallFinish[] = [
     category: "Ebanistería Fina",
     description:
       "Panelado acústico de nogal americano (Juglans nigra) seleccionado en troncos consecutivos para continuidad de veta. Listonado de 22 mm con calle perimetral de 8 mm y cámara de aire despresurizada.",
+    humanBenefit: {
+      tagline: "Calidez envolvente y acústica de sala de conciertos",
+      whyItMatters: "La madera natural elimina el molesto eco de las habitaciones grandes, creando una atmósfera íntima y acogedora ideal para descansar o conversar.",
+      maintenance: "Barnizado con protección mate que repele el polvo. No requiere encerados complicados.",
+      comfortScore: "Aislamiento térmico natural; la pared se siente tibia al tacto",
+    },
     colorTone: "#3b281b",
     ambientHex: "#684833",
     shadowHex: "#1a110a",
@@ -219,6 +276,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Cotejo de Veta en Libro Abierto (Bookmatch)",
         detail: "Las láminas adyacentes son simétricas al eje central para crear un ritmo armónico natural.",
         metric: "Simetría radial 1:1",
+        humanValue: "El dibujo de la madera fluye como una obra de arte simétrica a lo largo de toda la pared.",
       },
       {
         id: "h-ng-2",
@@ -227,6 +285,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Fijación Mecánica Oculta",
         detail: "Herraje de clip en cola de milano de aluminio extruido que permite dilatación higrométrica libre.",
         metric: "Cero tornillos vistos",
+        humanValue: "Ni un solo clavo o tornillo visible; la madera respira sin pandearse con los cambios de clima.",
       },
       {
         id: "h-ng-3",
@@ -235,6 +294,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Absorción Acústica Microperforada",
         detail: "Dorso ranurado con velo acústico negro y fibra de cáñamo que disipa reverberación en frecuencias medias.",
         metric: "NRC = 0.85",
+        humanValue: "Silencio total: tu casa tiene la paz y tranquilidad de una suite de hotel cinco estrellas.",
       },
     ],
     explodedLayers: [
@@ -271,6 +331,12 @@ export const WALL_FINISHES: WallFinish[] = [
     category: "Hormigón Visto",
     description:
       "Vaciado monolítico con cemento CPC 40 blanco y agregados basálticos de granulometría controlada. Desencofrado con tableros fenólicos de abedul finlandés plastificado para una tez de seda y aristas nítidas.",
+    humanBenefit: {
+      tagline: "Eternidad y carácter que no necesita mantenimiento jamás",
+      whyItMatters: "Un muro de concreto bien ejecutado es para siempre: no requiere pintura periódica ni se raya con el uso diario.",
+      maintenance: "Cero mantenimiento. Si con los años adquiere pátina, se ve aún más noble y bello.",
+      comfortScore: "Masa térmica fresca en verano y cálida en invierno",
+    },
     colorTone: "#5a5b5d",
     ambientHex: "#8f9194",
     shadowHex: "#27282a",
@@ -299,6 +365,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Perforación Cónica de Moño Sellada",
         detail: "Tapón cónico de mortero idéntico con sello de neopreno hidrófilo y retiro de 10 mm respecto a la cara vista.",
         metric: "Ø 28 mm modulado",
+        humanValue: "Detalle geométrico icónico del diseño contemporáneo de museos.",
       },
       {
         id: "h-cc-2",
@@ -307,6 +374,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Junta de Estanqueidad Fenólica",
         detail: "Remate biselado entre paneles que previene escurrimiento de lechada de cemento durante el vibrado interno.",
         metric: "Bisel 2 mm x 45°",
+        humanValue: "Superficie suave como seda al pasar la mano; cero rebabas ásperas.",
       },
       {
         id: "h-cc-3",
@@ -315,6 +383,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Matriz de Árido Basáltico Visible",
         detail: "Distribución uniforme de arena de cuarzo y gravilla volcánica sin oquedades ni nidos de grava.",
         metric: "Porosidad superficial < 1.5%",
+        humanValue: "Piedra maciza y duradera que aisla el ruido de la calle.",
       },
     ],
     explodedLayers: [
@@ -351,6 +420,12 @@ export const WALL_FINISHES: WallFinish[] = [
     category: "Revoque Histórico",
     description:
       "Mortero de cal grasa apagada en balsa por más de 180 días, arenas de mármol de Macael y puzolanas volcánicas. Carbonata lentamente al absorber CO₂ del aire, endureciendo como piedra natural con los años.",
+    humanBenefit: {
+      tagline: "Salud y pureza de aire libre de químicos y alergias",
+      whyItMatters: "La cal mineral respira activamente: regula la humedad de tu hogar de forma natural y elimina bacterias y moho sin pesticidas ni pinturas plásticas tóxicas.",
+      maintenance: "Antiestático: no atrae polvo. Se limpia pasando un trapo seco suave.",
+      comfortScore: "Filtro natural que purifica el aire de la estancia",
+    },
     colorTone: "#d8d3c5",
     ambientHex: "#eae6dc",
     shadowHex: "#524f46",
@@ -379,6 +454,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Cristalización de Calcita Natural",
         detail: "La reacción química convierte el hidróxido de calcio en carbonato de calcio idéntico al mármol natural.",
         metric: "Captura activa de CO₂",
+        humanValue: "Conforme pasan los años, la pared se vuelve más dura y resistente en lugar de envejecer mal.",
       },
       {
         id: "h-cl-2",
@@ -387,6 +463,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Regulación Higrométrica Pasiva",
         detail: "Absorbe humedad ambiental en días lluviosos y la libera en épocas secas, previniendo hongos y bacterias.",
         metric: "Permeabilidad al vapor µ = 10",
+        humanValue: "Ambiente fresco y seco; dile adiós para siempre a los hongos en esquinas o malos olores.",
       },
       {
         id: "h-cl-3",
@@ -395,6 +472,7 @@ export const WALL_FINISHES: WallFinish[] = [
         title: "Jabón Potásico Planchado",
         detail: "Saponificación superficial que confiere resistencia al agua directa sin crear película plástica.",
         metric: "Acabado táctil sedoso",
+        humanValue: "Tacto suave y aterciopelado con un suave brillo satinado que difumina la luz del sol.",
       },
     ],
     explodedLayers: [
@@ -426,43 +504,202 @@ export const WALL_FINISHES: WallFinish[] = [
   },
 ];
 
-export const BEFORE_AFTER_DATA = {
-  title: "La Rigurosidad de la Transformación",
-  subtitle: "Mismo encuadre. Mismo ángulo. Del caos estructural a la calma absoluta.",
-  beforeImage:
-    "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?q=80&w=1600&auto=format&fit=crop", // Obra gris
-  afterImage:
-    "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop", // Terminado editorial
-  annotations: [
-    {
-      id: "ann-1",
-      x: 25,
-      y: 35,
-      beforeTitle: "Trabes y losa encamisada",
-      beforeDesc: "Varilla expuesta, cimbra de madera virgen y pasos de tubería sin sellar.",
-      afterTitle: "Plafón ciego con cajón rasante",
-      afterDesc: "Iluminación indirecta LED oculta (2700K CRI 98) con difusor opalino de cuarzo.",
-    },
-    {
-      id: "ann-2",
-      x: 75,
-      y: 48,
-      beforeTitle: "Muro de ladrillo en crudo",
-      beforeDesc: "Ductería eléctrica expuesta en manguera naranja y ranurado en tabique.",
-      afterTitle: "Lambrín continuo de nogal",
-      afterDesc: "Listonado acústico con puertas pivotantes a paño completamente invisibles.",
-    },
-    {
-      id: "ann-3",
-      x: 48,
-      y: 82,
-      beforeTitle: "Firme de concreto irregular",
-      beforeDesc: "Nivelación manual con marcas de regla y escombros de colado.",
-      afterTitle: "Piedra Caliza Apomazada",
-      afterDesc: "Piezas de 120 x 80 cm sin juntas visibles y regata perimetral negativa.",
-    },
-  ],
-};
+// 3 REAL SPACES FOR BEFORE/AFTER COMPARISON
+export const BEFORE_AFTER_SPACES: BeforeAfterSpace[] = [
+  {
+    id: "penthouse-polanco",
+    title: "Penthouse Polanco",
+    location: "Polanco V Sección, CDMX",
+    scope: "Reforma Integral Llave en Mano",
+    duration: "24 semanas de ejecución",
+    // RAW DEMOLITION SITE: Orange conduits, bare bricks, dust, ladder, raw slab
+    beforeImage:
+      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=1600&auto=format&fit=crop",
+    // LUXURY FINISHED LIVING SPACE: Warm walnut lambrin, hidden indirect lighting, fireplace, serene ambience
+    afterImage:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop",
+    summaryBefore:
+      "Muros agrietados de tabique, ductería eléctrica expuesta en manguera naranja y losas descolgadas.",
+    summaryAfter:
+      "Espacio habitable de materialidad pura con panelado continuo de nogal, iluminación rasante cálida y piso mineral sin zoclo.",
+    humanDifference:
+      "Pasar del estrés de una demolición ruidosa a un refugio silencioso donde cada detalle te invita a respirar con calma.",
+    annotations: [
+      {
+        id: "pol-1",
+        x: 28,
+        y: 35,
+        beforeTitle: "Instalación eléctrica expuesta y ductos sueltos",
+        beforeDesc: "Riesgo de corto circuito, cables colgando y tubos naranjas en paramentos.",
+        afterTitle: "Luz indirecta cálida empotrada (2700K)",
+        afterDesc: "Tiras LED CRI>98 ocultas en cajón perimetral que bañan la pared de luz sin deslumbrar.",
+        humanBenefit: "Iluminación suave y descansada para la vista al llegar por la noche.",
+      },
+      {
+        id: "pol-2",
+        x: 72,
+        y: 45,
+        beforeTitle: "Muro de ladrillo crudo con ranuras",
+        beforeDesc: "Paredes desniveladas con parches de yeso viejo y huecos de cajas eléctricas.",
+        afterTitle: "Lambrín continuo de nogal macizo",
+        afterDesc: "Ebanistería a medida con puertas pivotantes enrasadas que ocultan el área de servicio.",
+        humanBenefit: "Sensación de orden y limpieza absoluta; las puertas desaparecen en la madera.",
+      },
+      {
+        id: "pol-3",
+        x: 50,
+        y: 80,
+        beforeTitle: "Firme irregular de concreto con escombro",
+        beforeDesc: "Suelo desnivelado y polvoso que ensuciaba cualquier alfombra o calzado.",
+        afterTitle: "Piso continuo de caliza apomazada",
+        afterDesc: "Placas rectificadas sin boquillas visibles y regata de sombra perimetral de 15 mm.",
+        humanBenefit: "Pisar descalzo sobre una piedra suave y fresca en verano, tibia en invierno.",
+      },
+    ],
+  },
+  {
+    id: "residencia-pedregal",
+    title: "Residencia Pedregal",
+    location: "Jardines del Pedregal, CDMX",
+    scope: "Obra Nueva Completa",
+    duration: "42 semanas de ejecución",
+    // RAW STRUCTURAL SITE: Steel reinforcement rebar, wooden formwork, concrete mixer
+    beforeImage:
+      "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?q=80&w=1600&auto=format&fit=crop",
+    // MONOLITHIC FINISHED ARCHITECTURE: Double height glass, basalt stone, serene reflecting pool
+    afterImage:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
+    summaryBefore:
+      "Cimbra de madera virgen, varillas de acero expuestas al sol y excavación profunda en roca volcánica.",
+    summaryAfter:
+      "Volumen monolítico en concreto negro martelinado, ventanales de 4 metros y jardín de sombra interior.",
+    humanDifference:
+      "De la violencia de la excavación y el acero a la serenidad de una casa que dialoga con la naturaleza circundante.",
+    annotations: [
+      {
+        id: "ped-1",
+        x: 32,
+        y: 30,
+        beforeTitle: "Cimbra de losa y puntales metálicos",
+        beforeDesc: "Soportes temporales cargando toneladas de concreto fresco durante el fraguado.",
+        afterTitle: "Doble altura libre sin columnas intermedias",
+        afterDesc: "Losa postensada de alta ingeniería que permite 12 metros de claro limpio sin apoyos.",
+        humanBenefit: "Vistas panorámicas despejadas hacia el jardín sin muros que tapen la luz.",
+      },
+      {
+        id: "ped-2",
+        x: 68,
+        y: 60,
+        beforeTitle: "Armado de varilla corrugada 1/2 pulgada",
+        beforeDesc: "Estructura antisísmica calculada para resistir fuerzas cortantes extremas.",
+        afterTitle: "Muro de concreto aparente encofrado finlandés",
+        afterDesc: "Superficie pétrea pura con aristas vivas y tacto de terciopelo mineral.",
+        humanBenefit: "Tranquilidad total: una estructura eterna y resistente a sismos que no requiere pintura.",
+      },
+    ],
+  },
+  {
+    id: "casona-coyoacan",
+    title: "Casona Histórica Coyoacán",
+    location: "Centro de Coyoacán, CDMX",
+    scope: "Restauración Patrimonial & Modernización",
+    duration: "36 semanas de ejecución",
+    // RUINED AGED WALLS: Cracking plaster, damaged brick and scaffolding
+    beforeImage:
+      "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=1600&auto=format&fit=crop",
+    // RESTORED CLOISTER & GALLERY: Limewash walls, restored cedar beams, tranquil zen courtyard
+    afterImage:
+      "https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?q=80&w=1600&auto=format&fit=crop",
+    summaryBefore:
+      "Aplanados de cemento descascarados que asfixiaban el adobe original, humedad en cimientos y vigas carcomidas.",
+    summaryAfter:
+      "Morteros de cal viva que dejan respirar al inmueble, vigas de oyamel recuperadas y un claustro lleno de luz natural.",
+    humanDifference:
+      "Recuperar el alma histórica de una casona centenaria con todo el confort y la tecnología térmica moderna.",
+    annotations: [
+      {
+        id: "coy-1",
+        x: 35,
+        y: 40,
+        beforeTitle: "Muro de adobe con salitre y grietas",
+        beforeDesc: "Humedad ascendente por capilaridad y desprendimiento de revoques inadecuados.",
+        afterTitle: "Estuco a la cal apagada 180 días",
+        afterDesc: "Revoque mineral transpirable que absorbe la humedad ambiental y purifica el aire.",
+        humanBenefit: "Ambiente saludable libre de humedad y malos olores; la casa respira sola.",
+      },
+      {
+        id: "coy-2",
+        x: 65,
+        y: 70,
+        beforeTitle: "Vigas de madera apuntaladas con humedad",
+        beforeDesc: "Madera antigua en riesgo de colapso por filtraciones de agua de lluvia.",
+        afterTitle: "Estructura oculta de acero y madera estabilizada",
+        afterDesc: "Refuerzo invisible que respeta la estética virreinal cumpliendo normativas del INAH.",
+        humanBenefit: "El encanto y la historia de un monumento, con la seguridad de una obra nueva.",
+      },
+    ],
+  },
+];
+
+export const DECOR_OBJECTS: DecorObject[] = [
+  {
+    id: "art-1",
+    name: "Cuadro Monolítico Minimalista",
+    category: "Arte Contemporáneo",
+    dimensions: "120 x 90 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 160,
+  },
+  {
+    id: "shelf-1",
+    name: "Repisa Flotante de Nogal",
+    category: "Mobiliario Fijo",
+    dimensions: "180 x 25 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 200,
+  },
+  {
+    id: "lamp-1",
+    name: "Luminaria Lineal de Latón",
+    category: "Iluminación de Autor",
+    dimensions: "140 cm longitud",
+    imageUrl:
+      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 180,
+  },
+  {
+    id: "plant-1",
+    name: "Bonsai Ficus en Cerámica",
+    category: "Vegetación de Interior",
+    dimensions: "65 cm altura",
+    imageUrl:
+      "https://images.unsplash.com/photo-1485955900006-10f4d324d411?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 110,
+  },
+];
+
+export const PRESET_ROOMS = [
+  {
+    id: "vanden-wall",
+    name: "Muro de Estudio Vanden",
+    image:
+      "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?q=80&w=1600&auto=format&fit=crop",
+  },
+  {
+    id: "living-room",
+    name: "Sala de Estar Minimalista",
+    image:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop",
+  },
+  {
+    id: "master-bedroom",
+    name: "Recámara Principal",
+    image:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
+  },
+];
 
 export const PROJECTS_DATA: ProjectItem[] = [
   {
@@ -644,6 +881,8 @@ export const SITE_LOG_TIMELINE: SiteLogEntry[] = [
     subtitle: "El milímetro que manda sobre todo el proyecto",
     description:
       "Replanteo topográfico con estación total láser Leica. Se trazan los ejes ortogonales y cotas de nivel sobre muros madre. Desmantelamiento selectivo retirando elementos ajenos sin vibraciones que comprometan la estructura portante.",
+    humanSummary:
+      "Retiramos todo lo viejo con cuidado quirúrgico sin dañar la estructura ni generar polvo descontrolado hacia los vecinos.",
     crafts: ["Topógrafo Certificado", "Director de Obra Vanden", "Cuadrilla de Demolición Selectiva"],
     metrics: {
       crewCount: 8,
@@ -666,6 +905,8 @@ export const SITE_LOG_TIMELINE: SiteLogEntry[] = [
     subtitle: "Las tripas invisibles que garantizan el confort de por vida",
     description:
       "Armado de bastidores estructurales y colocación de fontanería en tubería de cobre rígido y polietileno reticulado PEX-a con uniones por prensado radial. Instalación de conduits eléctricos galvanizados y preinstalación de clima por conductos ocultos.",
+    humanSummary:
+      "Tuberías y cables de por vida: cero goteras, cero riesgos de cortocircuito y aislante para no oír ruidos ajenos.",
     crafts: ["Maestro Plomero Certificado", "Técnico en Domótica KNX", "Cuadrilla de Concreto Estructural"],
     metrics: {
       crewCount: 14,
@@ -688,6 +929,8 @@ export const SITE_LOG_TIMELINE: SiteLogEntry[] = [
     subtitle: "La superficie plana donde la luz se desliza sin sombras parásitas",
     description:
       "Ejecución de regatas perimetrales negativas de 15x15 mm (shadowline reveals) en encuentros de piso y techo. Aplicación de yesos proyectados y bases minerales niveladoras con tolerancia cero previa a revestimientos de autor.",
+    humanSummary:
+      "Paredes completamente derechas. La luz del sol resbala suave sin revelar ondulaciones ni sombras chuecas.",
     crafts: ["Maestro Yesero Tradicional", "Oficial Calista", "Supervisor de Calidad de Juntas"],
     metrics: {
       crewCount: 10,
@@ -710,6 +953,8 @@ export const SITE_LOG_TIMELINE: SiteLogEntry[] = [
     subtitle: "Piezas que encajan como relojería suiza",
     description:
       "Llegada al sitio de los módulos de nogal y roble previamente fabricados y ensamblados en seco en taller. Colocación de piezas de mármol y travertino cortadas con chorro de agua e instalación de puertas pivotantes enrasadas con cierres magnéticos.",
+    humanSummary:
+      "Llegan los muebles a medida y la madera de nogal fabricada en nuestro taller; puertas que cierran en absoluto silencio.",
     crafts: ["Maestros Ebanistas de Taller", "Marmolistas Especializados", "Herreros de Precisión"],
     metrics: {
       crewCount: 12,
@@ -732,6 +977,8 @@ export const SITE_LOG_TIMELINE: SiteLogEntry[] = [
     subtitle: "El silencio visual: ni un residuo, ni un destello no planeado",
     description:
       "Programación de escenas lumínicas en el sistema domótico según la temperatura de color natural a lo largo del día. Limpieza profunda al vapor de poros minerales, entrega del Dossier Técnico de Mantenimiento y llaves físicas talladas en latón.",
+    humanSummary:
+      "Limpieza de grado quirúrgico, luces programadas a la perfección y entrega de llaves listas para habitar.",
     crafts: ["Ingeniero Luminotécnico", "Equipo de Limpieza Quirúrgica de Obra", "Socio Director Vanden"],
     metrics: {
       crewCount: 6,
@@ -754,9 +1001,10 @@ export const CRAFTS_MATRIX: CraftProfile[] = [
     title: "Maestro Cantero & Marmolista",
     trade: "Corte milimétrico en húmedo y apomazado de piedra natural",
     leadTime: "3 semanas de preparación en cantera",
-    guild: "Gremio de Artesanos de la Piedra de Querétaro y Puebla",
+    guild: "Gremio de Artesanos de la Piedra",
     responsibilities: "Selección de bloques en banco virgen, corte a inglete 45° con máquina CNC de 5 ejes y pulido manual con fieltro y sales minerales.",
-    precisionTool: "Láser cruzado Leica Lino + pulidora de agua neumática",
+    humanRole: "Hace que cada losa de mármol encaje sin orillas filosas ni uniones chuecas.",
+    precisionTool: "Láser cruzado Leica + pulidora de agua",
     activeCount: 4,
   },
   {
@@ -765,16 +1013,18 @@ export const CRAFTS_MATRIX: CraftProfile[] = [
     leadTime: "4 semanas de curado y ensamblado previo en taller",
     guild: "Atelier de Ebanistería Fina Vanden",
     responsibilities: "Cotejo continuo de vetas en nogal y roble, curvado de maderas al vapor, mecanizado de juntas en cola de milano y aplicación de ceras vegetales.",
-    precisionTool: "Cepillo japonés Kanna + fresadora Festool de precisión micrométrica",
+    humanRole: "Crea armarios y lambrines con vetas simétricas y puertas que cierran suavemente.",
+    precisionTool: "Cepillo japonés Kanna + fresadora micrométrica",
     activeCount: 6,
   },
   {
     title: "Maestro Estucador de Cal & Microcemento",
     trade: "Tendido de minerales continuos y planchado a fuego",
     leadTime: "In situ continuo durante 12 jornadas",
-    guild: "Maestros Artesanos de Morteros Tradicionales",
+    guild: "Maestros Artesanos de Morteros",
     responsibilities: "Amasado en artesa de cal apagada añeja, extendido en manos cruzadas de 0.8 mm y quemado superficial con llana suiza de bordes redondeados.",
-    precisionTool: "Llanas de acero al cromo Pavan + medidor de humedad por carburo",
+    humanRole: "Aplica las paredes sedosas que regulan la humedad y se limpian con agua.",
+    precisionTool: "Llanas de acero al cromo Pavan",
     activeCount: 3,
   },
   {
@@ -783,16 +1033,18 @@ export const CRAFTS_MATRIX: CraftProfile[] = [
     leadTime: "2 semanas de gabinete + 3 días de puesta en marcha",
     guild: "Certificación KNX Advanced Partner",
     responsibilities: "Diseño de topología de bus de control, integración de climatización oculta y calibración de curvas circadianas de iluminación.",
-    precisionTool: "Analizador de bus de datos Fluke + sonda de luxometría Minolta",
+    humanRole: "Configura la casa para que con un botón se atenúen las luces y se ajuste la temperatura ideal.",
+    precisionTool: "Analizador de bus Fluke + sensor Minolta",
     activeCount: 2,
   },
   {
     title: "Director Residente de Obra (DRO)",
     trade: "Supervisión técnica continua de cotas, tolerancias y seguridad",
     leadTime: "Permanente in situ durante los 90 días",
-    guild: "Colegio de Arquitectos / Dirección Técnica Vanden",
+    guild: "Dirección Técnica Vanden",
     responsibilities: "Control diario de bitácora oficial, verificación de pruebas de resistencia de materiales y firma de aprobación de cada etapa constructiva.",
-    precisionTool: "Nivel óptico digital Topcon + micrómetro de espesores por ultrasonido",
+    humanRole: "Tu representante personal en la obra: audita a cada trabajador para que todo quede idéntico al render.",
+    precisionTool: "Nivel óptico digital Topcon",
     activeCount: 2,
   },
 ];
@@ -805,6 +1057,8 @@ export const JOINT_DETAILS: JointDetail[] = [
     subtitle: "Regata perimetral negativa de 15 x 15 mm con perfil anodizado negro",
     description:
       "Eliminamos por completo el zócalo tradicional sobrepuesto. El plano de la pared flota a 15 mm sobre el piso de piedra o madera mediante un perfil embutido en forma de 'J'. Esto acentúa la verticalidad del espacio y disimula las microdilataciones perimetrales.",
+    humanBenefit:
+      "Despídete de los zoclos de madera que acumulan polvo y se golpean con la escoba. La pared flota limpia y moderna.",
     image:
       "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=800&auto=format&fit=crop",
     tolerance: "± 0.5 mm en toda la longitud de la estancia",
@@ -822,6 +1076,8 @@ export const JOINT_DETAILS: JointDetail[] = [
     subtitle: "Corte biselado con canto romo de 0.5 mm para evitar fragilidad",
     description:
       "Las esquinas exteriores no utilizan esquineros de aluminio ni traslapes toscos. Ambas piezas se cortan a 45.2° con resina epoxi al tono y se repasan a mano para lograr un vértice que parece un bloque de piedra o madera maciza monolítica.",
+    humanBenefit:
+      "Las esquinas parecen talladas de un solo bloque de roca; no hay perfiles de plástico ni uniones toscas.",
     image:
       "https://images.unsplash.com/photo-1549488344-cbb6c34cf08b?q=80&w=800&auto=format&fit=crop",
     tolerance: "± 0.2 mm en la línea de arista",
@@ -839,6 +1095,8 @@ export const JOINT_DETAILS: JointDetail[] = [
     subtitle: "Continuidad del revestimiento de pared sobre la hoja batiente",
     description:
       "La puerta no tiene marco exterior ni molduras vistas. Se instala a ras del muro con bisagras pivotantes ocultas con amortiguación hidráulica integrada en el suelo. El revestimiento (nogal o microcemento) corre ininterrumpido a través de la puerta.",
+    humanBenefit:
+      "Cuando la puerta está cerrada, nadie sabe que hay una habitación detrás. Es una pared continua.",
     image:
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop",
     tolerance: "Holgura perimetral fija de 2.5 mm",
@@ -853,34 +1111,34 @@ export const JOINT_DETAILS: JointDetail[] = [
 
 export const STUDIO_METRICS = {
   sqmDelivered: "18,450 m²",
-  sqmLabel: "Superficie ejecutada bajo estándar 1:1",
+  sqmLabel: "Superficie construida entregada con éxito",
   supervisionHours: "34,200 hrs",
-  supervisionLabel: "Supervisión directa in-situ por directores de obra",
+  supervisionLabel: "Supervisión diaria directa por los socios fundadores",
   onTimeRate: "98.7%",
-  onTimeLabel: "Entregas en tiempo y presupuesto pactado",
+  onTimeLabel: "Obras entregadas puntuales sin sobrecostos",
   warrantyYears: "10 años",
-  warrantyLabel: "Garantía total de obra y vicios ocultos",
+  warrantyLabel: "Garantía total certificada ante notario",
 };
 
 export const FAQ_ITEMS = [
   {
-    q: "¿Por qué Atelier Vanden insiste en ejecutar la obra y no solo diseñar?",
-    a: "El diseño de alta gama que ves en revistas muere si se delega a un constructor genérico que busca abaratar materiales o no comprende un inglete a 45°. Cuando el mismo equipo que dibuja el plano maneja el martillo, no hay teléfonos descompuestos ni disputas entre arquitecto y contratista: el compromiso con la perfección estética y estructural es indivisible.",
+    q: "¿Por qué Atelier Vanden insiste en construir la obra y no solo entregar planos?",
+    a: "El diseño de alta gama que ves en revistas muere cuando se delega a un constructor ajeno que busca abaratar materiales o no sabe rematar un detalle fino. Cuando el mismo equipo que dibuja la idea coloca el ladrillo, no hay intermediarios ni pretextos: nos hacemos 100% responsables del resultado final.",
   },
   {
-    q: "¿Cómo gestionan la tramitología de licencias municipales y vistos buenos de patrimonio?",
-    a: "Contamos con un departamento interno de gestión técnico-legal con DRO propio. Nos encargamos íntegramente de la obtención de manifestaciones de construcción, dictámenes estructurales de protección civil y autorizaciones del INAH / INBAL para inmuebles catalogados, blindando jurídicamente la inversión del cliente.",
+    q: "¿Ustedes se encargan de todos los permisos, licencias y trámites con el municipio?",
+    a: "Sí, absolutamente de todo. Nuestro departamento legal y DRO propio gestiona manifestaciones de construcción, dictámenes estructurales de protección civil y vistos buenos de patrimonio (INAH/INBAL). El cliente no tiene que formarse en oficinas públicas ni preocuparse por clausuras.",
   },
   {
-    q: "¿Qué sucede con el control presupuestal y los imprevistos?",
-    a: "Trabajamos bajo la modalidad de Precio Alzado con Catálogo de Conceptos Cerrado y Libro Abierto en compras de materiales selectos. Antes de iniciar demolición, realizamos calas y escaneos de georradar para anticipar el 99% de las contingencias del subsuelo o estructura existente.",
+    q: "¿Cómo garantizan que el presupuesto no se dispare a mitad de camino?",
+    a: "Trabajamos con 'Catálogo de Conceptos a Precio Alzado Cerrado'. Antes de comenzar, escaneamos la propiedad con tecnología de radar para anticipar el 99% de los imprevistos. El precio firmado es el precio final entregado.",
   },
   {
     q: "¿Cómo es el protocolo de limpieza y convivencia con vecinos durante la obra?",
-    a: "Nuestras obras operan bajo protocolo de 'Obra Blanca': cerramientos acústicos herméticos, extractores de aire con filtros de partículas, horarios estrictos de ruido y retiro diario de escombros en camiones cerrados con manifiesto de disposición ecológica.",
+    a: "Operamos bajo protocolo de 'Obra Blanca': cerramientos herméticos contra polvo, extractores de aire con filtros, horarios estrictos de trabajo y retiro diario de escombros en camiones cerrados. Cero molestias a tus vecinos.",
   },
   {
-    q: "¿Cuál es la garantía posventa una vez entregadas las llaves?",
-    a: "Otorgamos por contrato 10 años de garantía estructural, 3 años en impermeabilización e instalaciones y 12 meses de servicio de mantenimiento preventivo y ajuste de carpinterías trimestral sin costo adicional.",
+    q: "¿Qué garantía tengo una vez que me entregan las llaves?",
+    a: "Por contrato firmado, cuentas con 10 años de garantía estructural, 3 años en impermeabilización e instalaciones hidrosanitarias, y 12 meses de servicio de mantenimiento preventivo y ajuste de puertas trimestral sin costo extra.",
   },
 ];

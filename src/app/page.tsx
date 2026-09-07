@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ViewModeProvider } from "@/context/ViewModeContext";
 import { CustomCursor } from "@/components/CustomCursor";
 import { TopBar } from "@/components/TopBar";
 import { Navbar } from "@/components/Navbar";
@@ -39,48 +40,50 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0d0d0e] text-[#e8e4dc] selection:bg-[#9d7e53] selection:text-[#0d0d0e]">
-      {/* Custom Adaptive Magnetic Cursor */}
-      <CustomCursor />
+    <ViewModeProvider>
+      <div className="relative min-h-screen bg-[#0d0d0e] text-[#e8e4dc] selection:bg-[#9d7e53] selection:text-[#0d0d0e]">
+        {/* Custom Adaptive Magnetic Cursor */}
+        <CustomCursor />
 
-      {/* Top Graphic Scale & Status Bar */}
-      <TopBar onOpenScheduler={handleOpenScheduler} />
+        {/* Top Graphic Scale & Status Bar with ViewMode Switcher */}
+        <TopBar onOpenScheduler={handleOpenScheduler} />
 
-      {/* Floating Collapsible Sticky Navbar */}
-      <Navbar onOpenScheduler={handleOpenScheduler} />
+        {/* Floating Collapsible Sticky Navbar */}
+        <Navbar onOpenScheduler={handleOpenScheduler} />
 
-      <main className="w-full">
-        {/* Hero Section with masked line reveal, inverse scale, and finish ticker */}
-        <Hero onOpenScheduler={handleOpenScheduler} />
+        <main className="w-full">
+          {/* Hero Section with masked line reveal, inverse scale, and finish ticker */}
+          <Hero onOpenScheduler={handleOpenScheduler} />
 
-        {/* Core Interactive Wall Simulator with X-Ray & Kelvin Light Control */}
-        <WallSimulator />
+          {/* Core Interactive Wall Simulator with 'Pruébalo en tu Muro', Upload, Hotspots, X-Ray & Kelvin Control */}
+          <WallSimulator />
 
-        {/* Split-screen Before/After Slider: Obra Gris vs Entrega Final */}
-        <BeforeAfterSlider />
+          {/* Split-screen Before/After Slider: Obra Gris vs Entrega Final (3 distinct spaces with clip-path) */}
+          <BeforeAfterSlider />
 
-        {/* Horizontal Rail Projects Gallery & Blueprint CAD Modal */}
-        <ProjectsGallery />
+          {/* Horizontal Rail Projects Gallery & Blueprint CAD Modal */}
+          <ProjectsGallery />
 
-        {/* Site Execution, 90-Day Timeline, Craftsmen Matrix & 1:1 Joints */}
-        <SiteLogSection />
+          {/* Site Execution, 90-Day Timeline, Craftsmen Matrix & 1:1 Joints */}
+          <SiteLogSection />
 
-        {/* 3-Step Parametric Execution & Cost Estimator Wizard */}
-        <EstimatorWizard onScheduleWithData={handleScheduleWithData} />
+          {/* 3-Step Parametric Execution & Cost Estimator Wizard */}
+          <EstimatorWizard onScheduleWithData={handleScheduleWithData} />
 
-        {/* Editorial Author Manifesto & Municipal Logistics FAQ */}
-        <ManifestoAndFaq />
-      </main>
+          {/* Editorial Author Manifesto & Municipal Logistics FAQ */}
+          <ManifestoAndFaq />
+        </main>
 
-      {/* Architectural Monolithic Footer */}
-      <Footer onOpenScheduler={handleOpenScheduler} />
+        {/* Architectural Monolithic Footer */}
+        <Footer onOpenScheduler={handleOpenScheduler} />
 
-      {/* On-Site Technical Inspection Booking Modal */}
-      <SchedulerModal
-        isOpen={schedulerOpen}
-        onClose={() => setSchedulerOpen(false)}
-        preloadData={preloadData}
-      />
-    </div>
+        {/* On-Site Technical Inspection Booking Modal */}
+        <SchedulerModal
+          isOpen={schedulerOpen}
+          onClose={() => setSchedulerOpen(false)}
+          preloadData={preloadData}
+        />
+      </div>
+    </ViewModeProvider>
   );
 }

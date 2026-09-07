@@ -21,9 +21,12 @@ import {
   Hammer,
   Eye,
   Crosshair,
+  HeartHandshake,
 } from "lucide-react";
+import { useViewMode } from "@/context/ViewModeContext";
 
 export function SiteLogSection() {
+  const { mode } = useViewMode();
   const [activeDayIdx, setActiveDayIdx] = useState<number>(0);
   const [selectedJoint, setSelectedJoint] = useState<JointDetail>(JOINT_DETAILS[0]);
 
@@ -46,7 +49,7 @@ export function SiteLogSection() {
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 border-b border-white/[0.08] pb-8 gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 border-b border-white/[0.08] pb-8 gap-6 text-left">
           <div>
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
@@ -57,9 +60,9 @@ export function SiteLogSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-[#e8e4dc]/70 font-sans leading-relaxed">
-            La belleza duradera no es una coincidencia: es la suma de 90 jornadas de rigor
-            constructivo, tolerancias de medio milímetro y la coordinación sinérgica de nuestros
-            oficios de élite.
+            {mode === "habitable"
+              ? "Cero estrés para ti. Mientras tú continúas con tu vida diaria, nuestros directores coordinan a los mejores canteros y carpinteros para que tu casa se entregue perfecta y a tiempo."
+              : "90 jornadas de rigor constructivo, tolerancias milimétricas DIN 18202 y supervisión presencial DRO certificada."}
           </p>
         </div>
 
@@ -90,9 +93,9 @@ export function SiteLogSection() {
           </div>
 
           {/* Active Log Entry Display Card */}
-          <div className="mt-6 p-6 sm:p-8 bg-[#121215] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="mt-6 p-6 sm:p-8 bg-[#121215] border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
             {/* Left Narrative & Checklist */}
-            <div className="lg:col-span-7 space-y-6 text-left">
+            <div className="lg:col-span-7 space-y-6">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
                   {activeEntry.phase} • {activeEntry.day}
@@ -103,23 +106,25 @@ export function SiteLogSection() {
                 <p className="font-editorial italic text-base text-[#c5a880] mt-1">
                   &ldquo;{activeEntry.subtitle}&rdquo;
                 </p>
-                <p className="text-xs sm:text-sm text-[#e8e4dc]/75 font-sans leading-relaxed mt-3">
-                  {activeEntry.description}
-                </p>
+
+                {/* Human summary callout */}
+                <div className="mt-3 p-3 bg-[#c5a880]/10 border-l-2 border-[#c5a880] text-xs sm:text-sm text-[#e8e4dc] font-sans">
+                  <strong>Lo que esto significa para ti:</strong> {activeEntry.humanSummary}
+                </div>
               </div>
 
               {/* Metrics Badge row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-[11px] pt-2">
                 <div className="p-3 bg-white/[0.02] border border-white/[0.06]">
-                  <span className="text-white/40 block text-[9px]">CUADRILLA ACTIVA:</span>
+                  <span className="text-white/40 block text-[9px]">CUADRILLA EN SITIO:</span>
                   <span className="text-white font-semibold">{activeEntry.metrics.crewCount} especialistas</span>
                 </div>
                 <div className="p-3 bg-white/[0.02] border border-white/[0.06]">
-                  <span className="text-white/40 block text-[9px]">ÍNDICE APROBACIÓN:</span>
+                  <span className="text-white/40 block text-[9px]">ÍNDICE DE APROBACIÓN:</span>
                   <span className="text-[#c5a880] font-semibold">{activeEntry.metrics.inspectionPassRate}</span>
                 </div>
                 <div className="p-3 bg-white/[0.02] border border-white/[0.06]">
-                  <span className="text-white/40 block text-[9px]">TOLERANCIA CONTROLADA:</span>
+                  <span className="text-white/40 block text-[9px]">CONTROL DE CALIDAD:</span>
                   <span className="text-white font-semibold truncate block">
                     {activeEntry.metrics.toleranceChecked.split(" ")[0]} {activeEntry.metrics.toleranceChecked.split(" ")[1]}
                   </span>
@@ -129,7 +134,7 @@ export function SiteLogSection() {
               {/* Checklist items */}
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-white/50 block mb-2">
-                  Protocolo de Calidad Auditado:
+                  Protocolo Auditado en esta Etapa:
                 </span>
                 <ul className="space-y-1.5">
                   {activeEntry.checklist.map((item, i) => (
@@ -152,15 +157,15 @@ export function SiteLogSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-[10px] font-mono text-white/80 flex items-center justify-between">
-                <span>FOTOGRAFÍA DIRECTA EN SITIO</span>
-                <span className="text-[#c5a880]">REGISTRO DRO #0{activeDayIdx + 1}</span>
+                <span>SUPERVISIÓN EN SITIO</span>
+                <span className="text-[#c5a880]">FASE 0{activeDayIdx + 1} DE 05</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* 2. PRECISION JOINT QUALITY BREAKDOWN (Detalle 1:1) */}
-        <div className="my-20 pt-12 border-t border-white/[0.08]">
+        <div className="my-20 pt-12 border-t border-white/[0.08] text-left">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
@@ -200,10 +205,10 @@ export function SiteLogSection() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 space-y-4 text-left flex flex-col justify-between">
+            <div className="lg:col-span-7 space-y-4 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-wider">
-                  Principio Constructivo: {selectedJoint.principle}
+                  Principio: {selectedJoint.principle}
                 </span>
                 <h4 className="font-editorial text-2xl sm:text-3xl text-white font-medium mt-1">
                   {selectedJoint.title}
@@ -211,51 +216,44 @@ export function SiteLogSection() {
                 <p className="font-mono text-xs text-white/50 mt-1">
                   {selectedJoint.subtitle}
                 </p>
-                <p className="text-xs sm:text-sm text-[#e8e4dc]/80 font-sans leading-relaxed mt-3">
+
+                {/* Human Benefit */}
+                <div className="mt-3 p-3 bg-[#c5a880]/10 border-l-2 border-[#c5a880] text-xs font-sans text-white/90">
+                  <strong>Para tu hogar:</strong> {selectedJoint.humanBenefit}
+                </div>
+
+                <p className="text-xs sm:text-sm text-[#e8e4dc]/75 font-sans leading-relaxed mt-3">
                   {selectedJoint.description}
                 </p>
-
-                <div className="mt-4 p-3 bg-white/[0.03] border border-white/[0.06] flex items-center justify-between text-xs font-mono">
-                  <span className="text-white/50">Tolerancia máxima admisible:</span>
-                  <span className="text-[#c5a880] font-bold">{selectedJoint.tolerance}</span>
-                </div>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.08]">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-white/40 block mb-2">
-                  Especificaciones Técnicas:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {selectedJoint.specs.map((sp, idx) => (
-                    <div
-                      key={idx}
-                      className="p-2 bg-white/[0.02] border border-white/[0.04] text-[11px] font-sans text-white/70"
-                    >
-                      • {sp}
-                    </div>
-                  ))}
-                </div>
+              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                <span className="text-white/50">Tolerancia constructiva garantizada:</span>
+                <span className="text-[#c5a880] font-bold">{selectedJoint.tolerance}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* 3. CRAFTSMEN & GUILDS MATRIX */}
-        <div className="my-20 pt-12 border-t border-white/[0.08]">
-          <div className="mb-8 text-left">
+        <div className="my-20 pt-12 border-t border-white/[0.08] text-left">
+          <div className="mb-8">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
               Sinergia de Especialistas
             </span>
             <h3 className="font-editorial text-2xl sm:text-4xl text-[#f4f3ef] font-medium">
               Mapeo de Cuadrillas y Oficios de Autor
             </h3>
+            <p className="text-xs text-white/60 font-sans mt-1">
+              No subcontratamos cuadrillas desconocidas. Cada persona en tu obra pertenece a nuestro taller o a gremios de artesanos certificados.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {CRAFTS_MATRIX.map((craft, idx) => (
               <div
                 key={idx}
-                className="p-5 bg-[#121214] border border-white/[0.08] hover:border-[#c5a880]/50 transition-colors text-left flex flex-col justify-between"
+                className="p-5 bg-[#121214] border border-white/[0.08] hover:border-[#c5a880]/50 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -269,8 +267,8 @@ export function SiteLogSection() {
                   <h4 className="font-editorial text-xl text-white font-medium mb-1">
                     {craft.title}
                   </h4>
-                  <p className="text-[11px] font-mono text-white/60 mb-3">
-                    {craft.trade}
+                  <p className="text-xs text-[#c5a880] font-sans font-medium mb-2">
+                    {craft.humanRole}
                   </p>
                   <p className="text-xs text-[#e8e4dc]/75 font-sans leading-relaxed">
                     {craft.responsibilities}
@@ -287,8 +285,8 @@ export function SiteLogSection() {
         </div>
 
         {/* 4. DIRECT SUPERVISION METRIC BADGES */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-8 bg-[#131316] border border-[#c5a880]/40">
-          <div className="text-left border-r border-white/10 pr-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-8 bg-[#131316] border border-[#c5a880]/40 text-left">
+          <div className="border-r border-white/10 pr-4">
             <span className="font-editorial text-3xl sm:text-5xl text-[#c5a880] block font-light">
               {STUDIO_METRICS.sqmDelivered}
             </span>
@@ -297,7 +295,7 @@ export function SiteLogSection() {
             </span>
           </div>
 
-          <div className="text-left border-r border-white/10 pr-4">
+          <div className="border-r border-white/10 pr-4">
             <span className="font-editorial text-3xl sm:text-5xl text-[#f4f3ef] block font-light">
               {STUDIO_METRICS.supervisionHours}
             </span>
@@ -306,7 +304,7 @@ export function SiteLogSection() {
             </span>
           </div>
 
-          <div className="text-left border-r border-white/10 pr-4">
+          <div className="border-r border-white/10 pr-4">
             <span className="font-editorial text-3xl sm:text-5xl text-[#c5a880] block font-light">
               {STUDIO_METRICS.onTimeRate}
             </span>
@@ -315,7 +313,7 @@ export function SiteLogSection() {
             </span>
           </div>
 
-          <div className="text-left">
+          <div>
             <span className="font-editorial text-3xl sm:text-5xl text-[#f4f3ef] block font-light">
               {STUDIO_METRICS.warrantyYears}
             </span>

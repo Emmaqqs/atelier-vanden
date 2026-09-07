@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Volume2, VolumeX, Eye, Compass } from "lucide-react";
+import { Volume2, VolumeX, Eye, Compass, HeartHandshake, Wrench } from "lucide-react";
 import { tactileAudio } from "@/utils/audio";
+import { useViewMode } from "@/context/ViewModeContext";
 
 interface TopBarProps {
   onOpenScheduler: () => void;
 }
 
 export function TopBar({ onOpenScheduler }: TopBarProps) {
+  const { mode, toggleMode } = useViewMode();
   const [scrollProgress, setScrollProgress] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [lightsOut, setLightsOut] = useState(false);
@@ -46,7 +48,6 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
     }
   };
 
-  // Convert scroll progress to architectural metric scale (e.g. 0.00m to 42.80m)
   const currentMetricDistance = ((scrollProgress / 100) * 42.8).toFixed(2);
 
   return (
@@ -80,15 +81,32 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
           </div>
         </div>
 
-        {/* Center: Studio Availability Status */}
-        <div className="hidden sm:flex items-center space-x-2">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9d7e53] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c5a880]"></span>
-          </span>
-          <span className="text-[#c5a880] text-[10px] tracking-widest font-semibold uppercase">
-            Disponibilidad: 2 Proyectos para Q4 / 2026
-          </span>
+        {/* Center: Global Mode Switcher (Habitable / Cliente vs Técnico / DRO) */}
+        <div className="flex items-center bg-[#18181c] border border-white/10 p-0.5 rounded-xs">
+          <button
+            onClick={toggleMode}
+            className={`flex items-center space-x-1.5 px-2.5 py-0.5 rounded-xs transition-colors cursor-pointer ${
+              mode === "habitable"
+                ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
+                : "text-white/50 hover:text-white"
+            }`}
+            title="Explicaciones en lenguaje cálido de confort para el comprador"
+          >
+            <HeartHandshake className="w-3 h-3" />
+            <span className="text-[10px]">Modo Comprador</span>
+          </button>
+          <button
+            onClick={toggleMode}
+            className={`flex items-center space-x-1.5 px-2.5 py-0.5 rounded-xs transition-colors cursor-pointer ${
+              mode === "tecnico"
+                ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
+                : "text-white/50 hover:text-white"
+            }`}
+            title="Datos técnicos milimétricos y normativas para arquitectos/ingenieros"
+          >
+            <Wrench className="w-3 h-3" />
+            <span className="text-[10px]">Modo Técnico</span>
+          </button>
         </div>
 
         {/* Right: Controls (Sound, Lights Out, Quick Booking) */}
@@ -102,12 +120,12 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
             {soundEnabled ? (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-[#9d7e53]" />
-                <span className="text-[10px] hidden md:inline">SONIDO: ON</span>
+                <span className="text-[10px] hidden md:inline">AUDIO</span>
               </>
             ) : (
               <>
                 <VolumeX className="w-3.5 h-3.5 text-white/40" />
-                <span className="text-[10px] hidden md:inline text-white/40">SONIDO: OFF</span>
+                <span className="text-[10px] hidden md:inline text-white/40">AUDIO</span>
               </>
             )}
           </button>
@@ -117,13 +135,13 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
           {/* Lights Out Toggle */}
           <button
             onClick={toggleLightsOut}
-            title="Modo Lights Out: Inmersión visual pura en la arquitectura"
+            title="Modo Lights Out: Inmersión visual pura"
             className={`flex items-center space-x-1 transition-colors py-1 px-1.5 rounded hover:bg-white/[0.04] ${
               lightsOut ? "text-[#c5a880] font-medium" : "text-[#e8e4dc]/70 hover:text-white"
             }`}
           >
             <Eye className={`w-3.5 h-3.5 ${lightsOut ? "text-[#c5a880]" : "text-white/60"}`} />
-            <span className="text-[10px] hidden md:inline">LIGHTS OUT</span>
+            <span className="text-[10px] hidden md:inline">INMERSIÓN</span>
           </button>
 
           <span className="text-white/20">|</span>
