@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Space_Grotesk,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
+import "./compact.css";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -18,20 +23,20 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+  variable: "--font-code",
   subsets: ["latin"],
   weight: ["300", "400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ATELIER VANDEN — Arquitectura Táctil & Construcción Integral",
-  description: "Estudio de arquitectura e interiorismo de gama alta. Diseño riguroso y ejecución de obra completa sin fragmentación. La indivisibilidad del lápiz y el martillo.",
+  title: "Atelier Vanden — Arquitectura e interiores para vivir y trabajar",
+  description:
+    "Arquitectura e interiorismo para casas y oficinas. Explora proyectos, descubre materiales y empieza a imaginar un espacio a tu medida.",
   keywords: [
     "arquitectura de lujo",
     "construcción integral",
     "interiorismo táctil",
-    "Norm Architects style",
     "obra llave en mano",
     "diseño arquitectónico",
   ],

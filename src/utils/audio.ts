@@ -3,7 +3,7 @@
 
 class TactileAudioEngine {
   private ctx: AudioContext | null = null;
-  public isSoundEnabled: boolean = true;
+  public isSoundEnabled: boolean = false;
 
   private init() {
     if (!this.ctx && typeof window !== "undefined") {

@@ -1,323 +1,200 @@
 "use client";
+import { useState } from "react";
+import { ArrowUpRight, Building2, Home, Check, Download } from "lucide-react";
+import {
+  estimateProject,
+  interventions,
+  downloadText,
+} from "@/utils/projectPlanning";
 
-import React, { useState } from "react";
-import { tactileAudio } from "@/utils/audio";
-import { ArrowRight, Clock, Users, ShieldCheck, Sparkles, Building, Home, Layout } from "lucide-react";
-import { useViewMode } from "@/context/ViewModeContext";
-
-interface EstimatorWizardProps {
-  onScheduleWithData: (data: {
-    propertyType: string;
-    area: number;
-    intervention: string;
-    estimatedWeeks: number;
-  }) => void;
+export interface ProjectBrief {
+  propertyType?: string;
+  area?: number;
+  intervention?: string;
+  estimatedWeeks?: number;
 }
-
-export function EstimatorWizard({ onScheduleWithData }: EstimatorWizardProps) {
-  const { mode } = useViewMode();
-  const [propertyType, setPropertyType] = useState<string>("departamento");
-  const [area, setArea] = useState<number>(180); // m2
-  const [intervention, setIntervention] = useState<string>("integral");
-
-  const propertyTypes = [
-    { id: "departamento", label: "Departamento / Penthouse", icon: Building },
-    { id: "casa", label: "Casa o Residencia", icon: Home },
-    { id: "estancia", label: "Área Específica (Sala / Suite)", icon: Layout },
-  ];
-
-  const interventions = [
-    {
-      id: "estilismo",
-      label: "Mobiliario, Textiles & Iluminación",
-      desc: "Selección y curaduría de sofás a medida, tapetes de lana, cortinas de lino, lámparas de diseño y piezas de arte sin tocar muros.",
-      multiplier: 1.0,
-      weeksFactor: 0.04,
-      costMin: 12000,
-      costMax: 18000,
-    },
-    {
-      id: "integral",
-      label: "Interiorismo Integral & Ebanistería",
-      desc: "Lambrines de nogal, armarios empotrados a medida, plafones con luz indirecta 2700K, microcemento y amueblado de autor completo.",
-      multiplier: 1.5,
-      weeksFactor: 0.06,
-      costMin: 22000,
-      costMax: 35000,
-    },
-    {
-      id: "transformacion",
-      label: "Transformación Total (Cocina + Baños + Ebanistería)",
-      desc: "Rediseño de cocina con isla de cuarcita, baños en mármol, puertas pivotantes ocultas, ebanistería integral y decoración llave en mano.",
-      multiplier: 2.1,
-      weeksFactor: 0.08,
-      costMin: 38000,
-      costMax: 55000,
-    },
-  ];
-
-  const selectedInterventionObj =
-    interventions.find((i) => i.id === intervention) || interventions[1];
-
-  const estimatedWeeks = Math.max(
-    6,
-    Math.round(area * selectedInterventionObj.weeksFactor + 4)
-  );
-  const estimatedCrew = Math.max(
-    4,
-    Math.round((area / 50) * (selectedInterventionObj.multiplier * 0.9))
-  );
-
-  const estimatedMinTotal = (area * selectedInterventionObj.costMin).toLocaleString("es-MX");
-  const estimatedMaxTotal = (area * selectedInterventionObj.costMax).toLocaleString("es-MX");
-
-  const handleAreaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    setArea(val);
-    if (val % 30 === 0) {
-      tactileAudio.playClick(1800, 0.01);
-    }
+export function EstimatorWizard({
+  onScheduleWithData,
+}: {
+  onScheduleWithData: (data: ProjectBrief) => void;
+}) {
+  const [step, setStep] = useState(0);
+  const [property, setProperty] = useState("Casa / departamento");
+  const [area, setArea] = useState(180);
+  const [areaDraft, setAreaDraft] = useState("180");
+  const [intervention, setIntervention] = useState("integral");
+  const result = estimateProject(area, intervention);
+  const money = (value: number) =>
+    new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      maximumFractionDigits: 0,
+    }).format(value);
+  const brief = {
+    propertyType: property,
+    area,
+    intervention: result.intervention.label,
+    estimatedWeeks: result.weeks,
   };
-
-  const handleFinishAndSchedule = () => {
-    tactileAudio.playMechanicalSnap();
-    onScheduleWithData({
-      propertyType: propertyTypes.find((p) => p.id === propertyType)?.label || propertyType,
-      area,
-      intervention: selectedInterventionObj.label,
-      estimatedWeeks,
-    });
-  };
-
   return (
-    <section
-      id="estimador"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#0d0d0e] border-b border-white/[0.08] select-none"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 border-b border-white/[0.08] pb-8 gap-6 text-left">
-          <div>
-            <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
-              <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Módulo 05 / Planificador de Proyecto</span>
-            </div>
-            <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              Calculador de Interiorismo
-            </h2>
-            <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
-              {mode === "habitable"
-                ? "“Conoce los tiempos y alcances estimados para renovar tu departamento sin compromiso.”"
-                : "“Estimación paramétrica de partidas de interiorismo, ebanistería fija y mobiliario.”"}
-            </p>
-          </div>
-          <p className="max-w-md text-sm text-[#e8e4dc]/70 font-sans leading-relaxed">
-            Obtén una previsión transparente de semanas de diseño, fabricación en taller y presupuesto estimado con muebles a medida incluidos.
-          </p>
+    <section id="estimador" className="planner-section section-shell">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">06 — Tu siguiente capítulo</p>
+          <h2>
+            Las grandes ideas
+            <br />
+            <em>empiezan aquí.</em>
+          </h2>
         </div>
-
-        {/* 3-Step Wizard Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 text-left">
-          {/* Controls: Left 7 Columns */}
-          <div className="lg:col-span-7 space-y-8 bg-[#121214] p-6 sm:p-8 border border-white/10">
-            {/* Step 1: Typology */}
-            <div>
-              <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
-                <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
-                  01
-                </span>
-                <span>Tipo de Inmueble</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {propertyTypes.map((type) => {
-                  const Icon = type.icon;
-                  const isSelected = propertyType === type.id;
-                  return (
-                    <button
-                      key={type.id}
-                      onClick={() => {
-                        tactileAudio.playClick(1400);
-                        setPropertyType(type.id);
-                      }}
-                      className={`p-4 border transition-all text-left flex flex-col justify-between cursor-pointer ${
-                        isSelected
-                          ? "bg-[#18181c] border-[#c5a880] text-white shadow-md"
-                          : "bg-white/[0.02] border-white/[0.08] text-white/60 hover:text-white hover:border-white/20"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 mb-3 ${
-                          isSelected ? "text-[#c5a880]" : "text-white/40"
-                        }`}
-                      />
-                      <span className="font-editorial text-base font-medium">{type.label}</span>
-                    </button>
-                  );
-                })}
+        <p>
+          Explora el alcance de tu proyecto. Tres decisiones para empezar una
+          conversación con más claridad.
+        </p>
+      </div>
+      <div className="planning-steps" role="group" aria-label="Pasos del planificador">{["Espacio", "Superficie", "Alcance", "Resumen"].map((label, index) => <button key={label} aria-pressed={step === index} onClick={() => setStep(index)}><span>0{index + 1}</span>{label}</button>)}</div>
+      <div className="planner-grid" data-step={step}>
+        <div className="planner-inputs">
+          <fieldset hidden={step !== 0}>
+            <legend>
+              <span>01</span> ¿Qué espacio tienes en mente?
+            </legend>
+            <div className="property-options">
+              {[
+                { name: "Casa / departamento", icon: Home },
+                { name: "Oficina / despacho", icon: Building2 },
+              ].map(({ name, icon: Icon }) => (
+                <button
+                  key={name}
+                  aria-pressed={property === name}
+                  onClick={() => setProperty(name)}
+                >
+                  <Icon size={23} />
+                  <span>{name}</span>
+                  {property === name && <Check size={17} />}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset hidden={step !== 1}>
+            <legend>
+              <span>02</span> ¿Cuánto espacio quieres transformar?
+            </legend>
+            <div className="area-value">
+              <label htmlFor="area-number">Superficie aproximada</label>
+              <div>
+                <input
+                  id="area-number"
+                  type="number"
+                  min={40}
+                  max={1000}
+                  step={10}
+                  value={areaDraft}
+                  onChange={(e) => {
+                    setAreaDraft(e.target.value);
+                    const value = e.target.valueAsNumber;
+                    if (Number.isFinite(value) && value >= 40 && value <= 1000)
+                      setArea(value);
+                  }}
+                  onBlur={() => {
+                    const value = estimateProject(
+                      Number(areaDraft),
+                      intervention,
+                    ).area;
+                    setArea(value);
+                    setAreaDraft(String(value));
+                  }}
+                />
+                <span>m²</span>
               </div>
             </div>
-
-            {/* Step 2: Surface Slider */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                  <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
-                    02
+            <input
+              id="area-range"
+              aria-label="Superficie a transformar en metros cuadrados"
+              type="range"
+              min={40}
+              max={1000}
+              step={10}
+              value={area}
+              onChange={(e) => {
+                setArea(Number(e.target.value));
+                setAreaDraft(e.target.value);
+              }}
+            />
+            <div className="range-labels">
+              <span>40 m²</span>
+              <span>1,000 m²</span>
+            </div>
+          </fieldset>
+          <fieldset hidden={step !== 2}>
+            <legend>
+              <span>03</span> ¿Qué tan grande es el cambio?
+            </legend>
+            <div className="scope-options">
+              {interventions.map((item) => (
+                <button
+                  key={item.id}
+                  aria-pressed={intervention === item.id}
+                  onClick={() => setIntervention(item.id)}
+                >
+                  <span className="radio-mark">
+                    {intervention === item.id && <span />}
                   </span>
-                  <span>Superficie a Diseñar</span>
-                </div>
-                <div className="font-editorial text-2xl text-[#c5a880] font-medium">
-                  {area} <span className="text-sm font-mono text-white/50">m² de interiorismo</span>
-                </div>
-              </div>
-
-              <input
-                type="range"
-                min={40}
-                max={700}
-                step={10}
-                value={area}
-                onChange={handleAreaChange}
-                className="temp-slider w-full cursor-pointer"
-              />
-
-              <div className="flex justify-between text-[10px] font-mono text-white/40 mt-2">
-                <span>40 m² (Área Social / Recámara)</span>
-                <span>200 m² (Departamento Completo)</span>
-                <span>700 m² (Residencia Grande)</span>
-              </div>
+                  <span>
+                    <strong>{item.label}</strong>
+                    <small>{item.description}</small>
+                  </span>
+                </button>
+              ))}
             </div>
-
-            {/* Step 3: Scope of Intervention */}
-            <div>
-              <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
-                <span className="w-5 h-5 rounded-full bg-[#9d7e53]/20 flex items-center justify-center text-[#c5a880] text-[9px] font-bold">
-                  03
-                </span>
-                <span>Alcance del Proyecto</span>
-              </div>
-
-              <div className="space-y-3">
-                {interventions.map((item) => {
-                  const isSelected = intervention === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        tactileAudio.playClick(1500);
-                        setIntervention(item.id);
-                      }}
-                      className={`w-full p-4 border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#18181c] border-[#c5a880] text-white shadow-md"
-                          : "bg-white/[0.02] border-white/[0.08] text-white/60 hover:text-white hover:border-white/20"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-editorial text-lg text-white font-medium">
-                          {item.label}
-                        </span>
-                        {isSelected && (
-                          <span className="text-[10px] font-mono text-[#c5a880] uppercase">
-                            Seleccionado
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-white/70 font-sans leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Results Card: Right 5 Columns */}
-          <div className="lg:col-span-5 flex flex-col justify-between bg-[#151518] p-6 sm:p-8 border border-[#c5a880]/40 shadow-2xl relative overflow-hidden">
-            <div className="absolute inset-0 arch-grid-pattern opacity-30 pointer-events-none" />
-
-            <div className="relative z-10 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] block mb-1">
-                  Diagnóstico Preliminar de Interiorismo
-                </span>
-                <h4 className="font-editorial text-2xl sm:text-3xl text-[#f4f3ef] font-medium">
-                  Tiempos & Estimación
-                </h4>
-              </div>
-
-              {/* Execution Weeks */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Clock className="w-5 h-5 text-[#9d7e53]" />
-                  <div>
-                    <span className="text-[10px] font-mono text-white/40 uppercase block">
-                      TIEMPO TOTAL DEL PROYECTO:
-                    </span>
-                    <span className="text-white font-editorial text-xl">
-                      {estimatedWeeks} semanas
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[11px] font-mono text-[#c5a880]">
-                  ~{(estimatedWeeks / 4.2).toFixed(1)} meses
-                </span>
-              </div>
-
-              {/* Team Size */}
-              <div className="p-4 bg-white/[0.03] border border-white/10 flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Users className="w-5 h-5 text-[#9d7e53]" />
-                  <div>
-                    <span className="text-[10px] font-mono text-white/40 uppercase block">
-                      EQUIPO DEDICADO:
-                    </span>
-                    <span className="text-white font-editorial text-xl">
-                      {estimatedCrew} interioristas & ebanistas
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[11px] font-mono text-[#c5a880]">Fabricación propia</span>
-              </div>
-
-              {/* Estimated Investment Range */}
-              <div className="p-4 bg-[#9d7e53]/10 border border-[#9d7e53]/30 space-y-1">
-                <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-wider block">
-                  RANGO ESTIMADO DE INTERIORISMO (MXN):
-                </span>
-                <div className="font-editorial text-2xl sm:text-3xl text-white font-medium">
-                  ${estimatedMinTotal} – ${estimatedMaxTotal}
-                </div>
-                <p className="text-[10px] font-mono text-white/50 pt-1">
-                  Incluye proyecto de diseño 3D, ebanistería a medida, plafones con iluminación indirecta, revestimientos y selección de mobiliario.
-                </p>
-              </div>
-
-              <div className="text-xs font-sans text-white/60 space-y-1">
-                <div className="flex items-center space-x-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#9d7e53]" />
-                  <span>Presupuesto cerrado por escrito antes de comenzar.</span>
-                </div>
-                <div className="flex items-center space-x-1.5">
-                  <Sparkles className="w-4 h-4 text-[#9d7e53]" />
-                  <span>Un solo interlocutor: cero molestias de obra para ti.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative z-10 pt-6 mt-6 border-t border-white/10">
-              <button
-                onClick={handleFinishAndSchedule}
-                className="w-full py-4 px-6 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs uppercase tracking-widest font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-lg"
-              >
-                <span>Agendar Asesoría con estos Datos</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+          </fieldset>
+          <div className="planning-controls"><button className="text-link" disabled={step === 0} onClick={() => setStep(Math.max(0, step - 1))}>Anterior</button><span>{step < 3 ? `Paso ${step + 1} de 3` : "Resumen"}</span><button className="button button-brass" onClick={() => setStep(Math.min(3, step + 1))}>{step === 2 ? "Ver mi resumen" : "Continuar"}<ArrowUpRight size={16} /></button></div>
         </div>
+        <aside className="planner-result" aria-label="Resumen de tu proyecto">
+          <p className="eyebrow">Tu proyecto, a primera vista</p>
+          <h3>Tu proyecto, en perspectiva.</h3>
+          <div
+            className="estimate-values"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <p>
+              {property} <span>{area} m²</span>
+            </p>
+            <div>
+              <small>Tiempo orientativo</small>
+              <strong>
+                {result.weeks}–{result.maxWeeks}
+                <em> semanas</em>
+              </strong>
+            </div>
+            <div>
+              <small>Inversión de ejemplo · MXN</small>
+              <p className="estimate-money">
+                {money(result.minCost)} — {money(result.maxCost)}
+              </p>
+            </div>
+          </div>
+<p className="estimate-disclaimer">Ejemplo orientativo. El alcance y la visita al inmueble definen una cotización real.</p>
+          <button
+            className="button button-brass"
+            onClick={() => onScheduleWithData(brief)}
+          >
+            Conversar sobre este proyecto <ArrowUpRight size={18} />
+          </button>
+          <button
+            className="text-link"
+            onClick={() =>
+              downloadText(
+                "mi-proyecto-vanden.txt",
+                `ATELIER VANDEN · BRIEF DE PROYECTO\n\nEspacio: ${property}\nSuperficie: ${area} m²\nAlcance: ${result.intervention.label}\nTiempo ilustrativo: ${result.weeks}–${result.maxWeeks} semanas\nInversión ilustrativa: ${money(result.minCost)} – ${money(result.maxCost)} MXN\n\nDemo. No es una cotización ni una reserva.`,
+              )
+            }
+          >
+            <Download size={16} />
+            Guardar resumen
+          </button>
+        </aside>
       </div>
     </section>
   );

@@ -1,0 +1,85 @@
+[
+  {
+    "file": "/images/process-consultation.jpg",
+    "source": "https://www.pexels.com/photo/interior-designers-talking-over-house-construction-drawing-23496672/",
+    "author": "Vitaly Gariev",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 121357
+  },
+  {
+    "file": "/images/process-drawing.jpg",
+    "source": "https://www.pexels.com/photo/person-holding-ruler-and-pencil-6615196/",
+    "author": "Tima Miroshnichenko",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 125681
+  },
+  {
+    "file": "/images/process-samples.jpg",
+    "source": "https://www.pexels.com/photo/paper-paint-samples-and-material-samples-4968698/",
+    "author": "Kaboompics",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 160415
+  },
+  {
+    "file": "/images/process-carpentry.jpg",
+    "source": "https://www.pexels.com/photo/man-working-in-a-carpentry-7480729/",
+    "author": "cottonbro studio",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 109389
+  },
+  {
+    "file": "/images/residence-light.jpg",
+    "source": "https://unsplash.com/photos/cozy-living-room-with-neutral-tones-and-natural-light-srzKmNLovaQ",
+    "author": "EZcurtain Life",
+    "license": "https://unsplash.com/license",
+    "bytes": 369659
+  },
+  {
+    "file": "/images/office-meeting.jpg",
+    "source": "https://www.pexels.com/photo/interior-of-spacious-modern-office-7534168/",
+    "author": "Max Vakhtbovych",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 181589
+  },
+  {
+    "file": "/images/office-wood.jpg",
+    "source": "https://www.pexels.com/photo/modern-office-interior-with-wooden-furniture-33827310/",
+    "author": "Capture Crew",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 183930
+  },
+  {
+    "file": "/images/residence-dark.jpg",
+    "source": "https://www.pexels.com/photo/interior-of-a-modern-living-room-26796815/",
+    "author": "Zhengchen Bao",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 442778
+  },
+  {
+    "file": "/images/residence-open.jpg",
+    "source": "https://www.pexels.com/photo/modern-minimalist-living-room-with-neutral-tones-36023384/",
+    "author": "Real Estate 4k",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 236521
+  },
+  {
+    "file": "/images/texture-concrete.jpg",
+    "source": "https://www.pexels.com/photo/grainy-gray-concrete-texture-20818875/",
+    "author": "Артем Дворецкий",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 166502
+  },
+  {
+    "file": "/images/texture-wood.jpg",
+    "source": "https://www.pexels.com/photo/brown-wood-172288/",
+    "author": "FWStudio",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 144839
+  },
+  {
+    "file": "/images/material-study.png",
+    "source": "Generated visual material study for this demo",
+    "author": "OpenAI ImageGen",
+    "note": "Four conceptual variants; not a documented client project."
+  }
+]

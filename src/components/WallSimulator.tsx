@@ -1,64 +1,92 @@
 "use client";
-
-import React, { useState, useRef } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
-import { tactileAudio } from "@/utils/audio";
+import { motion, useMotionValue } from "framer-motion";
 import {
-  Sun,
-  Layers,
-  ZoomIn,
-  FileText,
-  Clock,
-  ShieldCheck,
+  ArrowUpRight,
   Check,
   Download,
-  X,
-  Upload,
-  Sparkles,
-  Move,
-  Plus,
+  Maximize2,
   Minus,
+  Plus,
+  RotateCcw,
   Trash2,
-  HeartHandshake,
-  Edit3,
-  Sofa,
-  Eye,
-  Camera,
-  MessageSquare,
-  Send,
-  Briefcase,
-  Share2,
-  CalendarCheck,
+  Upload,
 } from "lucide-react";
 import {
-  WALL_FINISHES,
-  WallFinish,
   DECOR_OBJECTS,
-  DecorObject,
   PRESET_ROOMS,
+  type DecorObject,
 } from "@/data/studioData";
 import { useViewMode } from "@/context/ViewModeContext";
+import { downloadText } from "@/utils/projectPlanning";
+import { Modal } from "./ui/Modal";
+import { MaterialScene } from "./MaterialScene";
 
-interface UserPin {
+const materials = [
+  {
+    id: "cal",
+    name: "Cal mineral",
+    color: "#d9d1bd",
+    mood: "Luz suave. Belleza imperfecta.",
+    description:
+      "Un acabado de matices sutiles y aplicación artesanal. Su textura da profundidad a los muros sin competir con el resto del espacio.",
+    care: "Limpieza suave; el sellado se define según el uso.",
+    use: "Estancias, dormitorios y áreas de recepción.",
+    technical:
+      "Acabado mineral a base de cal. Espesor, soporte, sellador y rendimiento según la ficha del fabricante.",
+  },
+  {
+    id: "nogal",
+    name: "Nogal natural",
+    color: "#694932",
+    mood: "La calidez se puede tocar.",
+    description:
+      "Vetas profundas y tonos cálidos que aportan carácter. Una elección para piezas a medida y muros que conectan todo un ambiente.",
+    care: "Paño suave y seco. Evitar humedad y sol directo prolongado.",
+    use: "Bibliotecas, despachos, estancias y muros de acento.",
+    technical:
+      "Chapa o madera de nogal sobre un sistema de soporte definido en proyecto. Acabado, fijación y protección sujetos a especificación.",
+  },
+  {
+    id: "microcemento",
+    name: "Microcemento",
+    color: "#96958b",
+    mood: "Continuidad que deja respirar.",
+    description:
+      "Una superficie de expresión serena que une visualmente los espacios. Sus variaciones de tono hacen que cada aplicación sea distinta.",
+    care: "Productos neutros y mantenimiento del sellador según fabricante.",
+    use: "Muros continuos, recepciones y espacios contemporáneos.",
+    technical:
+      "Revestimiento continuo de bajo espesor. Requiere soporte estable, preparación y un sistema de sellado compatible con el uso.",
+  },
+  {
+    id: "concreto",
+    name: "Concreto aparente",
+    color: "#686b65",
+    mood: "El carácter de lo esencial.",
+    description:
+      "Una presencia mineral y sobria. Sus tonos neutros dejan que la madera, los textiles y la luz encuentren su propio lugar.",
+    care: "Limpieza no abrasiva y protección de la superficie según exposición.",
+    use: "Oficinas, áreas de transición y muros protagonistas.",
+    technical:
+      "Apariencia de concreto mediante panel o acabado. Modulación, juntas, peso y anclajes se resuelven según el sistema seleccionado.",
+  },
+];
+interface Note {
   id: string;
-  x: number; // percentage
-  y: number; // percentage
-  title: string;
+  x: number;
+  y: number;
   text: string;
-  category: string;
 }
-
-interface PlacedDecor {
-  instanceId: string;
+interface Piece {
+  id: string;
   decor: DecorObject;
   x: number;
   y: number;
-  scale: number; // 0.5 to 2.0
+  scale: number;
 }
-
-interface WallSimulatorProps {
+interface Props {
   onOpenSchedulerWithDesign?: (summary: {
     roomType: string;
     finishName?: string;
@@ -66,1183 +94,626 @@ interface WallSimulatorProps {
     furnitureCount: number;
   }) => void;
 }
-
-export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps) {
+export function WallSimulator({ onOpenSchedulerWithDesign }: Props) {
   const { mode } = useViewMode();
-  const [activeTab, setActiveTab] = useState<"catalogo" | "mi_espacio">("catalogo");
-
-  // Tab 1: Catalog states
-  const [selectedFinish, setSelectedFinish] = useState<WallFinish>(WALL_FINISHES[0]);
-  const [kelvin, setKelvin] = useState<number>(3000); // 2200K to 4500K
-  const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
-  const [macroZoom, setMacroZoom] = useState<boolean>(false);
-  const [dossierOpen, setDossierOpen] = useState<boolean>(false);
-
-  // Tab 2: "Diseña tu Espacio" Custom Room Simulator states
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-  const [selectedPresetRoom, setSelectedPresetRoom] = useState<string>(PRESET_ROOMS[0].image);
-  const [customFinishOverlay, setCustomFinishOverlay] = useState<WallFinish | null>(null);
-  const [overlayOpacity, setOverlayOpacity] = useState<number>(35);
-  const [selectedDecorCategory, setSelectedDecorCategory] = useState<string>("Todos");
-  const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
-
-  // Custom User Pins
-  const [userPins, setUserPins] = useState<UserPin[]>([
-    {
-      id: "pin-initial-1",
-      x: 38,
-      y: 45,
-      title: "Lambrín Acústico de Nogal",
-      text: "Revestir esta pared con madera de nogal continuo ranurado para eliminar el eco en videoconferencias y ocultar cables.",
-      category: "Ebanistería & Lambrín",
-    },
-    {
-      id: "pin-initial-2",
-      x: 75,
-      y: 52,
-      title: "Iluminación Rasante 2700K",
-      text: "Instalar cajillo perimetral con luz indirecta cálida antideslumbrante para largas jornadas de trabajo o reuniones de socios.",
-      category: "Iluminación Indirecta",
-    },
-  ]);
-  const [isPinModeActive, setIsPinModeActive] = useState<boolean>(false);
-  const [pendingPinCoords, setPendingPinCoords] = useState<{ x: number; y: number } | null>(null);
-  const [pinDialogTitle, setPinDialogTitle] = useState<string>("");
-  const [pinDialogText, setPinDialogText] = useState<string>("");
-  const [pinDialogCategory, setPinDialogCategory] = useState<string>("Ebanistería & Lambrín");
-  const [activePinId, setActivePinId] = useState<string | null>(null);
-
-  // Placed Drag-and-Drop Decor Items with individual Scale
-  const [placedDecors, setPlacedDecors] = useState<PlacedDecor[]>([
-    {
-      instanceId: "decor-default-1",
-      decor: DECOR_OBJECTS[0], // Escritorio Ejecutivo en Nogal
-      x: 70,
-      y: 190,
-      scale: 1.0,
-    },
-    {
-      instanceId: "decor-default-2",
-      decor: DECOR_OBJECTS[1], // Silla de Dirección en Piel
-      x: 320,
-      y: 210,
-      scale: 1.0,
-    },
-  ]);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const customCanvasRef = useRef<HTMLDivElement>(null);
-
-  // Categories for Decor Pieces Shelf
-  const decorCategories = ["Todos", "Oficinas", "Mobiliario", "Iluminación", "Acústica", "Vegetación"];
-
-  const filteredDecors =
-    selectedDecorCategory === "Todos"
-      ? DECOR_OBJECTS
-      : DECOR_OBJECTS.filter((d) => d.category === selectedDecorCategory);
-
-  // Lighting computation for standard catalog
-  const getLightingStyle = () => {
-    const norm = (kelvin - 2200) / (4500 - 2200);
-    const r = Math.round(255 - norm * 55);
-    const g = Math.round(145 + norm * 80);
-    const b = Math.round(50 + norm * 205);
-    const opacity = 0.25 + (1 - norm) * 0.15;
-
-    return {
-      background: `linear-gradient(135deg, rgba(${r}, ${g}, ${b}, ${opacity}) 0%, transparent 65%, rgba(0,0,0,0.55) 100%)`,
-      filter: `brightness(${0.9 + norm * 0.2}) contrast(${1.1 - norm * 0.1})`,
-    };
+  const [tab, setTab] = useState("materiales");
+  const [material, setMaterial] = useState(0);
+  const [showBase, setShowBase] = useState(false);
+  const [room, setRoom] = useState(2);
+  const [upload, setUpload] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [pieces, setPieces] = useState<Piece[]>([]);
+  const [category, setCategory] = useState("Todos");
+  const [noteText, setNoteText] = useState("");
+  const [pendingNote, setPendingNote] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const [zoom, setZoom] = useState(false);
+  const [dossier, setDossier] = useState(false);
+  const uploadVersion = useRef(0);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const selected = materials[material];
+  const image = upload || PRESET_ROOMS[room].image;
+  const roomName = upload
+    ? "Mi espacio"
+    : ["Oficina", "Despacho", "Residencia"][room];
+  const summary = `ATELIER VANDEN · MI TABLERO DE INSPIRACIÓN\n\nEspacio: ${roomName}\nMaterial: ${selected.name}\n\nIDEAS\n${notes.map((note, i) => `${i + 1}. ${note.text} (${note.x}%, ${note.y}%)`).join("\n") || "Sin anotaciones"}\n\nMOBILIARIO DE REFERENCIA\n${pieces.map((piece) => `• ${piece.decor.name} · ${piece.decor.dimensions}`).join("\n") || "Sin piezas"}\n\nVisualización conceptual. Los tonos, las dimensiones y la iluminación requieren validación en sitio. No es un render ni una especificación constructiva.`;
+  const addNote = (position = { x: 50, y: 50 }) => {
+    setNoteText("");
+    setPendingNote(position);
   };
-
-  const handleFinishChange = (finish: WallFinish) => {
-    tactileAudio.playThud(120, 0.05);
-    setSelectedFinish(finish);
-    setActiveHotspot(null);
-  };
-
-  const handleKelvinSlider = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    setKelvin(val);
-    if (Math.abs(val % 200) < 50) {
-      tactileAudio.playClick(2200, 0.01);
-    }
-  };
-
-  // Upload own photo
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const updatePiece = (id: string, change: Partial<Piece>) =>
+    setPieces((current) =>
+      current.map((piece) =>
+        piece.id === id ? { ...piece, ...change } : piece,
+      ),
+    );
+  const uploadImage = (file?: File) => {
     if (!file) return;
-
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Elige una imagen JPG, PNG o WebP.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError("La imagen debe pesar menos de 8 MB.");
+      return;
+    }
+    const request = ++uploadVersion.current;
     const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      setUploadedImage(result);
-      tactileAudio.playMechanicalSnap();
+    reader.onerror = () =>
+      setError("No pudimos leer esta imagen. Inténtalo con otra.");
+    reader.onload = () => {
+      const value = String(reader.result);
+      const probe = new window.Image();
+      probe.onerror = () =>
+        setError("Este archivo no contiene una imagen válida.");
+      probe.onload = () => {
+        if (request !== uploadVersion.current) return;
+        if (probe.width * probe.height > 40_000_000) {
+          setError("Usa una imagen de menos de 40 megapíxeles.");
+          return;
+        }
+        setUpload(value);
+        setError("");
+      };
+      probe.src = value;
     };
     reader.readAsDataURL(file);
   };
-
-  // Click on Canvas to trigger Pin Creation Modal
-  const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isPinModeActive || !customCanvasRef.current) return;
-    const rect = customCanvasRef.current.getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-
-    setPendingPinCoords({ x, y });
-    setPinDialogTitle("");
-    setPinDialogText("");
-    tactileAudio.playClick(1700);
-  };
-
-  // Save new user pin
-  const handleSavePin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pendingPinCoords) return;
-
-    const newPin: UserPin = {
-      id: `pin-${Date.now()}`,
-      x: pendingPinCoords.x,
-      y: pendingPinCoords.y,
-      title: pinDialogTitle.trim() || "Nueva Anotación",
-      text: pinDialogText.trim() || "Detalle de transformación para esta zona.",
-      category: pinDialogCategory,
-    };
-
-    setUserPins((prev) => [...prev, newPin]);
-    tactileAudio.playMechanicalSnap();
-    setPendingPinCoords(null);
-    setIsPinModeActive(false);
-  };
-
-  // Add Decor piece to canvas
-  const handleAddDecor = (decor: DecorObject) => {
-    tactileAudio.playClick(1500);
-    const newPlaced: PlacedDecor = {
-      instanceId: `decor-${Date.now()}`,
-      decor,
-      x: 90 + (placedDecors.length % 3) * 60,
-      y: 160 + (placedDecors.length % 2) * 40,
-      scale: 1.0,
-    };
-    setPlacedDecors((prev) => [...prev, newPlaced]);
-  };
-
-  const handleScaleDecor = (instanceId: string, delta: number) => {
-    tactileAudio.playClick(1600);
-    setPlacedDecors((prev) =>
-      prev.map((d) =>
-        d.instanceId === instanceId
-          ? { ...d, scale: Math.max(0.5, Math.min(2.0, d.scale + delta)) }
-          : d
-      )
-    );
-  };
-
-  const handleRemoveDecor = (instanceId: string) => {
-    tactileAudio.playClick();
-    setPlacedDecors((prev) => prev.filter((d) => d.instanceId !== instanceId));
-  };
-
-  const handleRemovePin = (id: string) => {
-    tactileAudio.playClick();
-    setUserPins((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  // Trigger celebration & open export modal
-  const handleExportDesign = () => {
-    tactileAudio.playMechanicalSnap();
-    confetti({
-      particleCount: 60,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ["#c5a880", "#9d7e53", "#f4f3ef", "#3b281b"],
+  const requestDesign = () => {
+    setDossier(false);
+    onOpenSchedulerWithDesign?.({
+      roomType: roomName,
+      finishName: selected.name,
+      notesCount: notes.length,
+      furnitureCount: pieces.length,
     });
-    setExportModalOpen(true);
   };
-
   return (
-    <section
-      id="materialoteca"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-[#0d0d0e] border-b border-white/[0.08] overflow-hidden select-none"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 border-b border-white/[0.08] pb-8 gap-6 text-left">
-          <div>
-            <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
-              <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>
-                {mode === "habitable"
-                  ? "Módulo 01 / Diseña y Experimenta con tu Espacio"
-                  : "Módulo 01 / Materialoteca & Simulador de Acabados"}
-              </span>
+    <section id="materialoteca" className="materials-section section-shell">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">03 — Materia, luz y sensaciones</p>
+          <h2>
+            Antes de elegir,
+            <br />
+            <em>déjate sentir.</em>
+          </h2>
+        </div>
+        <p>
+          Explora una paleta de materiales o crea un tablero con una foto de tu
+          espacio. Tus ideas, un poco más cerca.
+        </p>
+      </div>
+      <div className="material-toolbar">
+        <div
+          className="filter-tabs"
+          role="group"
+          aria-label="Explorador de materiales"
+        >
+          <button
+            aria-pressed={tab === "materiales"}
+            onClick={() => setTab("materiales")}
+          >
+            Explorar materiales
+          </button>
+          <button
+            aria-pressed={tab === "espacio"}
+            onClick={() => setTab("espacio")}
+          >
+            Crear mi ambiente <ArrowUpRight size={15} />
+          </button>
+        </div>
+        <button className="text-link" onClick={() => setDossier(true)}>
+          <Download size={16} />
+          Mi selección
+        </button>
+      </div>
+      <div className="material-lab">
+        <div className="material-visual-column">
+          {tab === "espacio" && (
+            <div className="room-tools"><button className="return-catalog" onClick={() => setTab("materiales")}><RotateCcw size={16} />Volver a materiales</button>
+              <label className="sr-only" htmlFor="room-preset">
+                Ambiente de referencia
+              </label>
+              <select
+                id="room-preset"
+                value={upload ? "upload" : room}
+                onChange={(e) => {
+                  if (e.target.value !== "upload") {
+                    setRoom(Number(e.target.value));
+                    uploadVersion.current++;
+                    setUpload(null);
+                    setError("");
+                  }
+                }}
+              >
+                {upload && <option value="upload">Mi fotografía</option>}
+                <option value={2}>Residencia</option>
+                <option value={0}>Oficina</option>
+                <option value={1}>Despacho</option>
+              </select>
+              <button onClick={() => fileInput.current?.click()}>
+                <Upload size={16} />
+                Subir mi foto
+              </button>
+              {upload && <button onClick={() => { uploadVersion.current++; setUpload(null); setError(""); }}><RotateCcw size={16} />Quitar mi foto</button>}
+              <button onClick={() => addNote()}>
+                <Plus size={16} />
+                Añadir idea
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  uploadImage(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
             </div>
-            <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              {mode === "habitable"
-                ? "Diseña y Experimenta con tu Espacio"
-                : "Laboratorio de Materialidad & Envolvente"}
-            </h2>
-            <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
-              {mode === "habitable"
-                ? "“Sube una foto de tu oficina o departamento, prueba maderas nobles, coloca mobiliario y escribe tus ideas de diseño.”"
-                : "“Simulación fotométrica, reflectancia de luz rasante y especificaciones de ebanistería corporativa.”"}
+          )}
+          {error && (
+            <p role="alert" className="upload-error">
+              {error}
+            </p>
+          )}
+          <div
+            ref={canvas}
+            className={`material-canvas ${tab === "espacio" ? "is-board" : ""}`}
+          >
+            {tab === "materiales" ? <MaterialScene material={showBase ? 0 : material} /> : <Image src={image} alt={upload ? "Tu fotografía de referencia, sin alteraciones" : roomName + ": fotografía para tu tablero"} fill unoptimized={!!upload} sizes="(max-width: 760px) 100vw, 60vw" className="object-cover" />}
+            <span className="canvas-caption">
+              {tab === "espacio"
+                ? "MI TABLERO DE INSPIRACIÓN"
+                : `ESTUDIO DE ACABADOS · ${showBase ? materials[0].name : selected.name}`}
+            </span>
+            <button
+              className="canvas-zoom icon-button"
+              aria-label="Ampliar ambiente"
+              onClick={() => setZoom(true)}
+            >
+              <Maximize2 size={18} />
+            </button>
+            {tab === "espacio" && (
+              <>
+                {notes.map((note, i) => (
+                  <button
+                    key={note.id}
+                    className="board-pin"
+                    style={{ left: `${note.x}%`, top: `${note.y}%` }}
+                    aria-label={`Idea ${i + 1}: ${note.text}`}
+                    title={note.text}
+                    onClick={() => {
+                      document
+                        .getElementById(`note-${note.id}`)
+                        ?.scrollIntoView({
+                          block: "nearest",
+                          behavior: "smooth",
+                        });
+                      document.getElementById(`note-${note.id}`)?.focus();
+                    }}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                {pieces.map((piece) => (
+                  <BoardPiece
+                    key={piece.id}
+                    piece={piece}
+                    bounds={canvas}
+                    onMove={(change) => updatePiece(piece.id, change)}
+                    onRemove={() =>
+                      setPieces((current) =>
+                        current.filter((item) => item.id !== piece.id),
+                      )
+                    }
+                  />
+                ))}
+              </>
+            )}
+          </div>
+          {tab === "materiales" ? <div className="material-preview-tools"><button className="text-link" aria-pressed={showBase} onClick={() => setShowBase(!showBase)}><RotateCcw size={15} />{showBase ? "Volver a mi acabado" : "Ver cal original"}</button><a href="#comparador" className="text-link">Comparar dos acabados <ArrowUpRight size={15} /></a></div> : <p className="simulation-note">Tu foto se conserva al explorar el catálogo. Puedes quitarla cuando quieras. Las referencias se colocan sobre la foto como un tablero, sin modificar automáticamente tus muros.</p>}
+          {tab === "materiales" && <p className="simulation-note">Cuatro estudios visuales del mismo ambiente, creados para comparar acabados. Cada elección cambia la superficie, la veta y las juntas.</p>}
+        </div>
+        <aside className="material-panel">
+          <p className="eyebrow">La paleta del estudio</p>
+          <div
+            className="material-swatches"
+            role="group"
+            aria-label="Selecciona un material"
+          >
+            {materials.map((item, index) => (
+              <button
+                key={item.id}
+                aria-pressed={material === index}
+                onClick={() => { setMaterial(index); setShowBase(false); }}
+              >
+                <span className={`sample-swatch sample-${item.id}`} style={{ backgroundColor: item.color }}>
+                  {material === index && <Check size={19} />}
+                </span>
+                <small>{item.name}</small>
+              </button>
+            ))}
+          </div>
+          <div key={material} className="material-story" aria-live="polite">
+            <p className="eyebrow">
+              0{material + 1} / {selected.name}
+            </p>
+            <h3>{selected.mood}</h3>
+            <p>
+              {mode === "tecnico" ? selected.technical : selected.description}
+            </p>
+<details className="material-specs"><summary>Usos y cuidados</summary><dl><div><dt>Lo imaginamos en</dt><dd>{selected.use}</dd></div><div><dt>Cómo cuidarlo</dt><dd>{selected.care}</dd></div></dl></details>
+          </div>
+          <button
+            className="button button-outline"
+            onClick={() => {
+              if (tab === "materiales") setTab("espacio");
+              else setDossier(true);
+            }}
+          >
+            {tab === "materiales"
+              ? "Probar en mi espacio"
+              : "Revisar mi selección"}
+            <ArrowUpRight size={17} />
+          </button>
+        </aside>
+      </div>
+      {tab === "espacio" && (
+        <details className="board-drawer"><summary>Ideas y referencias <span>{notes.length} ideas · {pieces.length} piezas</span><Plus size={18} /></summary><div className="board-workspace">
+          <div className="board-shelf">
+            <div className="board-heading">
+              <h3>Referencias para tu idea</h3>
+              <span>Ambientes y materiales · Sin escala real</span>
+            </div>
+            <div
+              className="filter-tabs"
+              role="group"
+              aria-label="Filtrar piezas"
+            >
+              {[
+                "Todos", "Residencias", "Oficinas", "Materiales",
+              ].map((item) => (
+                <button
+                  key={item}
+                  aria-pressed={category === item}
+                  onClick={() => setCategory(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <div className="decor-shelf">
+              {DECOR_OBJECTS.filter(
+                (item) => category === "Todos" || item.category === category,
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() =>
+                    setPieces((current) => [
+                      ...current,
+                      {
+                        id: crypto.randomUUID(),
+                        decor: item,
+                        x: 20 + (current.length % 4) * 15,
+                        y: 40,
+                        scale: 1,
+                      },
+                    ])
+                  }
+                >
+                  <span>
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.name}
+                      fill
+                      sizes="150px"
+                      className="object-cover"
+                    />
+                    <Plus size={18} />
+                  </span>
+                  <strong>{item.name}</strong>
+                </button>
+              ))}
+            </div>
+            <p className="simulation-note">
+              Arrastra las referencias para componer tu idea. Con teclado:
+              enfoca una pieza y usa las flechas para moverla.
             </p>
           </div>
-
-          {/* Primary View Switcher: Catálogo vs Mi Espacio */}
-          <div className="flex items-center p-1 bg-[#161619] border border-white/10 text-xs font-mono shadow-md">
-            <button
-              onClick={() => {
-                tactileAudio.playClick();
-                setActiveTab("catalogo");
-              }}
-              className={`px-4 py-2 transition-all cursor-pointer ${
-                activeTab === "catalogo"
-                  ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
-                  : "text-white/60 hover:text-white"
-              }`}
-            >
-              Catálogo de Muros
-            </button>
-            <button
-              onClick={() => {
-                tactileAudio.playMechanicalSnap();
-                setActiveTab("mi_espacio");
-              }}
-              className={`px-4 py-2 transition-all cursor-pointer flex items-center space-x-1.5 ${
-                activeTab === "mi_espacio"
-                  ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
-                  : "text-white/60 hover:text-white"
-              }`}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Simulador en tu Espacio</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TAB 1: STANDARD CATALOGUE SIMULATION */}
-        {activeTab === "catalogo" && (
-          <div>
-            {/* Finish Selector Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-              {WALL_FINISHES.map((finish) => {
-                const isSelected = selectedFinish.id === finish.id;
-                return (
-                  <button
-                    key={finish.id}
-                    onClick={() => handleFinishChange(finish)}
-                    data-cursor="SELECCIONAR"
-                    className={`relative p-4 text-left transition-all duration-300 border cursor-pointer ${
-                      isSelected
-                        ? "bg-[#18181c] border-[#c5a880] shadow-lg shadow-black/80"
-                        : "bg-[#121214]/60 border-white/[0.06] hover:border-white/20 hover:bg-[#151518]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div
-                        className="w-4 h-4 rounded-full border border-white/20"
-                        style={{ backgroundColor: finish.colorTone }}
-                      />
-                      {isSelected && (
-                        <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-wider flex items-center">
-                          <Check className="w-3 h-3 mr-1" /> Activo
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="font-editorial text-lg text-[#f4f3ef] font-medium leading-tight mb-1">
-                      {finish.name}
-                    </h4>
-                    <p className="text-[11px] font-mono text-white/50 tracking-wider">
-                      {finish.category}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Viewport Card */}
-            <div className="relative w-full rounded-xs border border-white/10 bg-[#0a0a0b] overflow-hidden shadow-2xl">
-              {/* Internal Controls Bar */}
-              <div className="relative z-20 flex flex-wrap items-center justify-between px-4 py-3 bg-[#131315]/90 backdrop-blur-md border-b border-white/[0.08] text-[11px] font-mono tracking-wider gap-3">
-                {/* Kelvin Light Slider */}
-                <div className="flex items-center space-x-3 w-full sm:w-auto">
-                  <Sun className="w-4 h-4 text-[#ff9d42]" />
-                  <span className="text-white/70 whitespace-nowrap">LUZ SOLAR:</span>
-                  <span className="text-[#c5a880] font-semibold whitespace-nowrap w-14">
-                    {kelvin} K
-                  </span>
-                  <input
-                    type="range"
-                    min={2200}
-                    max={4500}
-                    step={50}
-                    value={kelvin}
-                    onChange={handleKelvinSlider}
-                    className="temp-slider w-32 sm:w-44"
-                    title="Desliza para ver la reacción del material a la luz cálida o fría"
-                  />
-                  <span className="text-[10px] text-white/40 hidden md:inline">
-                    {kelvin < 2700 ? "Luz Vela Cálida" : kelvin < 3500 ? "Blanco Cálido" : "Luz Día Neutra"}
-                  </span>
-                </div>
-
-                {/* Simulator Mode Toggles */}
-                <div className="flex items-center space-x-2">
-                  <button
-                    onClick={() => {
-                      tactileAudio.playClick(1600);
-                      setMacroZoom(!macroZoom);
-                    }}
-                    className={`flex items-center space-x-1.5 px-3 py-1.5 border rounded-xs transition-colors cursor-pointer ${
-                      macroZoom
-                        ? "bg-[#9d7e53]/30 border-[#c5a880] text-[#c5a880]"
-                        : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white"
-                    }`}
-                  >
-                    <ZoomIn className="w-3.5 h-3.5" />
-                    <span className="text-[10px] uppercase font-semibold">
-                      {macroZoom ? "Vista General" : "Zoom Textura"}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      tactileAudio.playMechanicalSnap();
-                      setDossierOpen(true);
-                    }}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-semibold rounded-xs transition-colors cursor-pointer shadow-sm"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span className="text-[10px] uppercase">Ficha Técnica</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Viewport Canvas */}
-              <div className="relative h-[480px] sm:h-[560px] w-full overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${selectedFinish.id}-${macroZoom ? "macro" : "normal"}`}
-                    initial={{ opacity: 0.3, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0.3 }}
-                    transition={{ duration: 0.6, ease: "easeInOut" }}
-                    className="relative w-full h-full"
-                  >
-                    <Image
-                      src={macroZoom ? selectedFinish.macroImage : selectedFinish.textureImage}
-                      alt={selectedFinish.name}
-                      fill
-                      className={`object-cover object-center transition-transform duration-700 ${
-                        macroZoom ? "scale-125" : "scale-100"
-                      }`}
-                    />
-
-                    {/* Lighting Filter */}
-                    <div
-                      className="absolute inset-0 pointer-events-none transition-all duration-300"
-                      style={getLightingStyle()}
-                    />
-
-                    {/* Vignette Shadow */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
-
-                    {/* Hotspots */}
-                    {!macroZoom &&
-                      selectedFinish.hotspots.map((hs) => (
-                        <div
-                          key={hs.id}
-                          style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-                          className="absolute z-30 -translate-x-1/2 -translate-y-1/2"
-                        >
-                          <button
-                            onClick={() => {
-                              tactileAudio.playClick(1900);
-                              setActiveHotspot(activeHotspot === hs.id ? null : hs.id);
-                            }}
-                            data-cursor="VER"
-                            className="group relative flex items-center justify-center cursor-pointer"
-                            aria-label={`Inspeccionar ${hs.title}`}
-                          >
-                            <span className="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-[#c5a880] opacity-40"></span>
-                            <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-[#0d0d0e]/90 border border-[#c5a880] text-[#c5a880] shadow-lg text-[10px] font-mono font-bold transition-transform group-hover:scale-125">
-                              +
-                            </span>
-                          </button>
-
-                          <AnimatePresence>
-                            {activeHotspot === hs.id && (
-                              <motion.div
-                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 5, scale: 0.95 }}
-                                className="absolute top-8 left-1/2 -translate-x-1/2 w-68 p-4 bg-[#131315]/98 border border-[#c5a880]/60 backdrop-blur-xl shadow-2xl z-40 rounded-xs text-left"
-                              >
-                                <div className="flex items-center justify-between mb-1.5">
-                                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#c5a880]">
-                                    {mode === "habitable" ? "Beneficio para tu Espacio" : "Detalle Técnico"}
-                                  </span>
-                                  <button
-                                    onClick={() => setActiveHotspot(null)}
-                                    className="text-white/40 hover:text-white"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                                <h5 className="font-editorial text-base font-medium text-[#f4f3ef] mb-1">
-                                  {hs.title}
-                                </h5>
-                                <p className="text-[11px] text-[#e8e4dc]/75 font-sans leading-relaxed mb-2">
-                                  {mode === "habitable" ? hs.buyerNote : hs.techNote}
-                                </p>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      ))}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Bottom Feature Box */}
-              <div className="p-6 bg-[#131315] border-t border-white/[0.08] text-left">
-                <div className="p-4 bg-[#18181c] border-l-4 border-[#c5a880] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-wider text-[#c5a880]">
-                      <HeartHandshake className="w-4 h-4 text-[#c5a880]" />
-                      <span>{mode === "habitable" ? "Cómo Transforma tu Día a Día:" : "Propiedad Principal:"}</span>
-                    </div>
-                    <div className="font-editorial text-xl text-white font-medium">
-                      {mode === "habitable" ? selectedFinish.buyerTitle : selectedFinish.subtitle}
-                    </div>
-                    <p className="text-xs text-white/75 font-sans leading-relaxed max-w-2xl">
-                      {mode === "habitable" ? selectedFinish.buyerDescription : selectedFinish.description}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 text-xs font-mono text-white/70 shrink-0">
-                    <div>
-                      • Limpieza: <span className="text-[#c5a880]">{selectedFinish.cleaningEase}</span>
-                    </div>
-                    <div>
-                      • Recomendado para: <span className="text-[#c5a880]">{selectedFinish.recommendedFor}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: DISEÑA TU ESPACIO (CUSTOM PHOTO + CUSTOM PINS + SCALABLE SOLID DECOR + EXPORT) */}
-        {activeTab === "mi_espacio" && (
-          <div className="space-y-6 text-left">
-            {/* Step-by-Step Guidance Ribbon */}
-            <div className="p-4 bg-[#161619] border border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
-              <div className="flex items-center space-x-2 text-white/80">
-                <span className="w-5 h-5 rounded-full bg-[#c5a880] text-[#0d0d0e] font-bold flex items-center justify-center text-[10px] shrink-0">
-                  1
-                </span>
-                <span>Sube tu foto o elige muestra</span>
-              </div>
-              <div className="flex items-center space-x-2 text-white/80">
-                <span className="w-5 h-5 rounded-full bg-[#c5a880] text-[#0d0d0e] font-bold flex items-center justify-center text-[10px] shrink-0">
-                  2
-                </span>
-                <span>Aplica un tinte de muro</span>
-              </div>
-              <div className="flex items-center space-x-2 text-white/80">
-                <span className="w-5 h-5 rounded-full bg-[#c5a880] text-[#0d0d0e] font-bold flex items-center justify-center text-[10px] shrink-0">
-                  3
-                </span>
-                <span>Arrastra y escala muebles (+ / -)</span>
-              </div>
-              <div className="flex items-center space-x-2 text-white/80">
-                <span className="w-5 h-5 rounded-full bg-[#c5a880] text-[#0d0d0e] font-bold flex items-center justify-center text-[10px] shrink-0">
-                  4
-                </span>
-                <span>Haz clic en la pared para anotar</span>
-              </div>
-            </div>
-
-            {/* Action Bar */}
-            <div className="p-6 bg-[#141417] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                  Simulador de Espacios Corporativos & Residenciales
-                </span>
-                <h3 className="font-editorial text-2xl text-white font-medium">
-                  Experimenta sobre la Foto de tu Oficina o Departamento
-                </h3>
-                <p className="text-xs text-white/70 font-sans max-w-xl">
-                  Prueba maderas nobles o microcemento, arrastra escritorios ejecutivos, mesas de consejo o sillones lounge ajustando su tamaño, y escribe tus ideas de diseño.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center space-x-2 transition-colors cursor-pointer shadow-lg"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>Subir Foto de mi Espacio</span>
-                </button>
-
-                {uploadedImage && (
-                  <button
-                    onClick={() => {
-                      tactileAudio.playClick();
-                      setUploadedImage(null);
-                    }}
-                    className="px-3.5 py-2 border border-white/20 text-xs font-mono text-white/70 hover:text-white cursor-pointer"
-                  >
-                    Usar Espacio Muestra
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Presets selector if no custom photo uploaded */}
-            {!uploadedImage && (
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-white/50 uppercase mr-2">Espacios muestra disponibles:</span>
-                {PRESET_ROOMS.map((room) => (
-                  <button
-                    key={room.id}
-                    onClick={() => {
-                      tactileAudio.playClick();
-                      setSelectedPresetRoom(room.image);
-                    }}
-                    className={`px-3 py-1.5 border transition-colors cursor-pointer ${
-                      selectedPresetRoom === room.image
-                        ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
-                        : "border-white/10 text-white/60 hover:text-white"
-                    }`}
-                  >
-                    {room.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Custom Interactive Canvas Container */}
-            <div className="relative border border-white/10 bg-[#070708] overflow-hidden shadow-2xl rounded-xs">
-              {/* Canvas Toolbar */}
-              <div className="p-3 bg-[#131315] border-b border-white/[0.08] flex flex-wrap items-center justify-between text-xs font-mono gap-4">
-                {/* Finish Tint Selector & Opacity */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-white/50 text-[10px] uppercase">Tinte de Muro:</span>
-                    <div className="flex space-x-1.5">
-                      <button
-                        onClick={() => setCustomFinishOverlay(null)}
-                        className={`px-2.5 py-1 border text-[11px] cursor-pointer ${
-                          customFinishOverlay === null
-                            ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
-                            : "border-white/10 text-white/60 hover:text-white"
-                        }`}
-                      >
-                        Original
-                      </button>
-                      {WALL_FINISHES.map((f) => (
-                        <button
-                          key={f.id}
-                          onClick={() => {
-                            tactileAudio.playClick();
-                            setCustomFinishOverlay(f);
-                          }}
-                          className={`px-2.5 py-1 border text-[11px] cursor-pointer ${
-                            customFinishOverlay?.id === f.id
-                              ? "border-[#c5a880] text-[#c5a880] bg-[#c5a880]/10 font-semibold"
-                              : "border-white/10 text-white/60 hover:text-white"
-                          }`}
-                        >
-                          {f.name.split(" ")[0]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {customFinishOverlay && (
-                    <div className="flex items-center space-x-2 text-[10px] text-white/60">
-                      <span>Intensidad:</span>
-                      <input
-                        type="range"
-                        min={15}
-                        max={65}
-                        value={overlayOpacity}
-                        onChange={(e) => setOverlayOpacity(Number(e.target.value))}
-                        className="temp-slider w-20"
-                      />
-                      <span>{overlayOpacity}%</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Pin Action Button & Reset */}
-                <div className="flex items-center space-x-2">
-                  <button
-                    onClick={() => {
-                      tactileAudio.playClick(1600);
-                      setIsPinModeActive(!isPinModeActive);
-                    }}
-                    className={`px-3 py-1.5 border flex items-center space-x-1.5 transition-colors cursor-pointer ${
-                      isPinModeActive
-                        ? "bg-[#c5a880] text-[#0d0d0e] border-[#c5a880] font-semibold"
-                        : "bg-white/[0.03] border-white/10 text-white/80 hover:text-white"
-                    }`}
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{isPinModeActive ? "Haz clic en el muro..." : "Escribir Nota en la Pared"}</span>
-                  </button>
-
-                  {(userPins.length > 0 || placedDecors.length > 0) && (
-                    <button
-                      onClick={() => {
-                        tactileAudio.playClick();
-                        setUserPins([]);
-                        setPlacedDecors([]);
-                      }}
-                      className="p-1.5 border border-white/10 text-white/40 hover:text-red-400 cursor-pointer"
-                      title="Limpiar todo"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Viewport Canvas */}
-              <div
-                ref={customCanvasRef}
-                onClick={handleCanvasClick}
-                className={`relative h-[520px] sm:h-[620px] w-full overflow-hidden ${
-                  isPinModeActive ? "cursor-crosshair" : "cursor-default"
-                }`}
-              >
-                {/* 1. Base Room Image */}
-                <Image
-                  src={uploadedImage || selectedPresetRoom}
-                  alt="Espacio seleccionado"
-                  fill
-                  priority
-                  className="object-cover object-center"
-                />
-
-                {/* 2. Optional Material Texture Blend Overlay */}
-                {customFinishOverlay && (
-                  <div
-                    className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-                    style={{
-                      backgroundImage: `url(${customFinishOverlay.textureImage})`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      mixBlendMode: "overlay",
-                      opacity: overlayOpacity / 100,
-                    }}
-                  />
-                )}
-
-                {/* Visual Banner when Pin Mode is active */}
-                {isPinModeActive && (
-                  <div className="absolute top-4 left-4 z-45 px-3.5 py-1.5 bg-[#c5a880] text-[#0d0d0e] text-xs font-mono font-bold shadow-xl rounded-xs">
-                    HAZ CLIC EN CUALQUIER PUNTO DE LA PARED PARA ESCRIBIR UNA ANOTACIÓN
-                  </div>
-                )}
-
-                {/* 3. User Written Custom Pins (Z-INDEX 40) */}
-                {userPins.map((pin, idx) => (
-                  <div
-                    key={pin.id}
-                    style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                    className="absolute z-40 -translate-x-1/2 -translate-y-1/2"
-                  >
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        tactileAudio.playClick(1800);
-                        setActivePinId(activePinId === pin.id ? null : pin.id);
-                      }}
-                      className="w-8 h-8 rounded-full bg-[#c5a880] text-[#0d0d0e] border-2 border-white shadow-2xl flex items-center justify-center font-mono font-bold text-xs hover:scale-125 transition-transform cursor-pointer"
-                      title="Ver anotación"
-                    >
-                      0{idx + 1}
-                    </button>
-
-                    {/* Popover showing User's ACTUAL WRITTEN TEXT */}
-                    {activePinId === pin.id && (
-                      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-68 sm:w-76 p-4 bg-[#121215] border border-[#c5a880] shadow-2xl z-50 rounded-xs text-left">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[9px] font-mono text-[#c5a880] uppercase tracking-wider">
-                            {pin.category} • Nota 0{idx + 1}
-                          </span>
-                          <div className="flex items-center space-x-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRemovePin(pin.id);
-                              }}
-                              className="text-white/40 hover:text-red-400 p-0.5 cursor-pointer"
-                              title="Eliminar pin"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActivePinId(null);
-                              }}
-                              className="text-white/40 hover:text-white p-0.5 cursor-pointer"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </div>
-                        <h5 className="font-editorial text-base font-medium text-white mb-1">
-                          {pin.title}
-                        </h5>
-                        <p className="text-xs text-[#e8e4dc]/85 font-sans leading-relaxed">
-                          {pin.text}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {/* 4. SOLID, CRISP DRAGGABLE DECOR OBJECTS WITH SCALE CONTROLS (Z-INDEX 50) */}
-                {placedDecors.map((item) => {
-                  const currentWidth = Math.round(item.decor.defaultWidth * item.scale);
-                  return (
-                    <motion.div
-                      key={item.instanceId}
-                      drag
-                      dragConstraints={customCanvasRef}
-                      dragMomentum={false}
-                      dragElastic={0.02}
-                      initial={{ x: item.x, y: item.y }}
-                      className="absolute z-50 cursor-grab active:cursor-grabbing select-none"
-                      style={{ width: currentWidth }}
-                    >
-                      {/* High-Contrast Card with 100% Solid Backdrop and Shadow */}
-                      <div className="bg-[#18181c] border-2 border-[#c5a880] shadow-[0_15px_35px_rgba(0,0,0,0.9)] p-2 rounded-xs">
-                        {/* Drag & Controls Bar */}
-                        <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10 text-[9px] font-mono text-white/80">
-                          <span className="flex items-center space-x-1 text-[#c5a880] font-semibold truncate">
-                            <Move className="w-3 h-3 mr-1 shrink-0" />
-                            <span className="truncate">{item.decor.name}</span>
-                          </span>
-
-                          {/* Scale (+) (-) and Close */}
-                          <div className="flex items-center space-x-1 shrink-0 ml-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleScaleDecor(item.instanceId, -0.15);
-                              }}
-                              className="p-1 hover:bg-white/10 text-white/70 hover:text-white rounded cursor-pointer"
-                              title="Hacer más pequeño"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleScaleDecor(item.instanceId, 0.15);
-                              }}
-                              className="p-1 hover:bg-white/10 text-white/70 hover:text-white rounded cursor-pointer"
-                              title="Hacer más grande"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRemoveDecor(item.instanceId);
-                              }}
-                              className="p-1 hover:bg-red-500/20 text-white/50 hover:text-red-400 rounded cursor-pointer ml-1"
-                              title="Quitar objeto"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Solid Image */}
-                        <div className="relative h-28 w-full overflow-hidden bg-black rounded-xs">
-                          <Image
-                            src={item.decor.imageUrl}
-                            alt={item.decor.name}
-                            fill
-                            className="object-cover object-center"
-                          />
-                        </div>
-
-                        <div className="text-[9px] font-mono text-white/60 mt-1 text-center truncate">
-                          {item.decor.dimensions} • Arrastra
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Bottom Shelf of Available Furniture & Decor with Category Tabs */}
-              <div className="p-4 bg-[#141417] border-t border-white/[0.08]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-                  <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                    <Sofa className="w-3.5 h-3.5" />
-                    <span>Mobiliario Ejecutivo & Piezas de Autor (Haz clic para colocar sobre la foto):</span>
-                  </div>
-
-                  {/* Filter tabs */}
-                  <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono">
-                    {decorCategories.map((cat) => (
-                      <button
-                        key={cat}
-                        onClick={() => {
-                          tactileAudio.playClick();
-                          setSelectedDecorCategory(cat);
-                        }}
-                        className={`px-2 py-0.5 border rounded-xs transition-colors cursor-pointer ${
-                          selectedDecorCategory === cat
-                            ? "bg-[#c5a880] text-[#0d0d0e] border-[#c5a880] font-semibold"
-                            : "border-white/10 text-white/60 hover:text-white"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                  {filteredDecors.map((obj) => (
-                    <button
-                      key={obj.id}
-                      onClick={() => handleAddDecor(obj)}
-                      className="p-2 bg-[#1a1a1e] hover:bg-[#222228] border border-white/10 hover:border-[#c5a880] transition-all text-left flex flex-col justify-between cursor-pointer group shadow-sm"
-                    >
-                      <div className="relative h-20 w-full overflow-hidden bg-black mb-2 rounded-xs border border-white/10">
-                        <Image src={obj.imageUrl} alt={obj.name} fill className="object-cover" />
-                      </div>
-                      <div>
-                        <span className="text-xs text-white font-medium block truncate group-hover:text-[#c5a880]">
-                          {obj.name}
-                        </span>
-                        <span className="text-[10px] font-mono text-white/50 block">
-                          {obj.dimensions}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Design Summary & Scheduling Bridge */}
-            <div className="p-5 bg-[#141417] border border-[#c5a880]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-widest block">
-                  Resumen de tu Diseño en el Espacio:
-                </span>
-                <p className="text-xs sm:text-sm text-white/90 font-sans">
-                  Has colocado <strong>{placedDecors.length} piezas de mobiliario</strong> y{" "}
-                  <strong>{userPins.length} anotaciones personalizadas</strong>
-                  {customFinishOverlay ? ` con acabado de ${customFinishOverlay.name}` : ""}.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={handleExportDesign}
-                  className="px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center space-x-2 transition-colors cursor-pointer shadow-lg"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Guardar / Exportar Mi Diseño</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* MODAL DIALOG TO WRITE USER'S OWN PIN TEXT */}
-      {pendingPinCoords && (
-        <div className="fixed inset-0 z-60 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#161619] border border-[#c5a880] p-6 shadow-2xl text-left">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#c5a880]">
-                Escribe tu Anotación de Diseño
-              </span>
+          <div className="board-notes">
+            <div className="board-heading">
+              <h3>
+                Tus ideas <span>{notes.length}</span>
+              </h3>
               <button
-                onClick={() => setPendingPinCoords(null)}
-                className="text-white/40 hover:text-white cursor-pointer"
+                className="icon-button"
+                aria-label="Añadir una idea"
+                onClick={() => addNote()}
               >
-                <X className="w-4 h-4" />
+                <Plus size={20} />
               </button>
             </div>
-
-            <form onSubmit={handleSavePin} className="space-y-4">
-              <div>
-                <label className="text-xs font-mono text-white/70 block mb-1">
-                  Categoría de la intervención:
-                </label>
-                <select
-                  value={pinDialogCategory}
-                  onChange={(e) => setPinDialogCategory(e.target.value)}
-                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
-                >
-                  <option value="Ebanistería & Lambrín">Ebanistería & Lambrín de Madera</option>
-                  <option value="Mesa de Consejo / Escritorio">Mesa de Consejo / Escritorio Ejecutivo</option>
-                  <option value="Aislamiento & Acústica">Aislamiento & Acústica Fonoabsorbente</option>
-                  <option value="Acabado de Muro">Acabado de Muro (Microcemento / Cal)</option>
-                  <option value="Iluminación Indirecta">Iluminación Indirecta & Plafón</option>
-                  <option value="Arte & Vegetación">Arte & Vegetación</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-mono text-white/70 block mb-1">
-                  Título de tu idea:
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="ej. Lambrín de nogal con repisas flotantes"
-                  value={pinDialogTitle}
-                  onChange={(e) => setPinDialogTitle(e.target.value)}
-                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-mono text-white/70 block mb-1">
-                  ¿Qué te gustaría transformar aquí?
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="ej. Revestir esta pared con madera noble y luz rasante para colocar la pantalla sin cables visibles."
-                  value={pinDialogText}
-                  onChange={(e) => setPinDialogText(e.target.value)}
-                  className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-sans text-white outline-none focus:border-[#c5a880]"
-                />
-              </div>
-
-              <div className="flex justify-end space-x-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPendingPinCoords(null)}
-                  className="px-4 py-2 text-xs font-mono text-white/60 hover:text-white cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-[#c5a880] text-[#0d0d0e] font-mono text-xs font-semibold uppercase hover:bg-[#dfcaa8] transition-colors cursor-pointer"
-                >
-                  Guardar Anotación
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* EXPORT SUMMARY MODAL (WOW FACTOR) */}
-      {exportModalOpen && (
-        <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-2xl bg-[#141417] border border-[#c5a880] p-6 sm:p-8 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
-            <button
-              onClick={() => setExportModalOpen(false)}
-              className="absolute top-4 right-4 text-white/50 hover:text-white cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="border-b border-white/10 pb-4 mb-6">
-              <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-widest block mb-1">
-                Ficha de Diseño Personalizada • Atelier Vanden
-              </span>
-              <h3 className="font-editorial text-3xl text-white font-normal">
-                Tu Propuesta de Espacio
-              </h3>
-              <p className="text-xs text-white/60 font-sans mt-1">
-                Resumen de acabados, mobiliario a medida y notas registradas en el simulador.
+            {notes.length === 0 && (
+              <p>
+                ¿Más luz? ¿Un rincón para leer? Anota lo que te gustaría sentir
+                en este espacio.
               </p>
-            </div>
-
-            <div className="space-y-6 text-xs font-mono">
-              {/* Finish block */}
-              <div className="p-4 bg-[#18181c] border border-white/10 flex items-center justify-between">
-                <div>
-                  <span className="text-white/40 block text-[9px] uppercase">Acabado de Muro Seleccionado:</span>
-                  <span className="text-white font-medium text-sm">
-                    {customFinishOverlay ? customFinishOverlay.name : "Muro base original"}
-                  </span>
-                </div>
-                {customFinishOverlay && (
-                  <span className="text-[#c5a880]">{overlayOpacity}% de intensidad</span>
-                )}
-              </div>
-
-              {/* Placed Furniture List */}
-              <div className="p-4 bg-[#18181c] border border-white/10 space-y-2">
-                <span className="text-white/40 block text-[9px] uppercase mb-2">
-                  Mobiliario Colocado ({placedDecors.length} piezas):
-                </span>
-                {placedDecors.length === 0 ? (
-                  <span className="text-white/40">Sin piezas colocadas aún.</span>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {placedDecors.map((item, idx) => (
-                      <div key={idx} className="flex items-center space-x-2 text-white/80">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#c5a880]" />
-                        <span className="truncate">{item.decor.name} ({Math.round(item.scale * 100)}% escala)</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Custom Pins List */}
-              <div className="p-4 bg-[#18181c] border border-white/10 space-y-2">
-                <span className="text-white/40 block text-[9px] uppercase mb-2">
-                  Anotaciones en el Muro ({userPins.length} notas):
-                </span>
-                {userPins.map((pin, i) => (
-                  <div key={i} className="p-2.5 bg-white/[0.02] border-l-2 border-[#c5a880] text-xs font-sans space-y-0.5">
-                    <div className="text-[9px] font-mono text-[#c5a880] uppercase">{pin.category} • Nota 0{i + 1}</div>
-                    <div className="font-semibold text-white">{pin.title}</div>
-                    <div className="text-white/70 text-[11px]">{pin.text}</div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-white/10">
+            )}
+            {notes.map((note, i) => (
+              <div
+                className="note-item"
+                id={`note-${note.id}`}
+                tabIndex={0}
+                key={note.id}
+              >
+                <span>0{i + 1}</span>
+                <p>{note.text}</p>
                 <button
-                  onClick={() => {
-                    tactileAudio.playMechanicalSnap();
-                    window.print();
-                  }}
-                  className="w-full sm:w-auto px-5 py-2.5 border border-white/20 hover:border-white text-white font-mono text-xs uppercase cursor-pointer"
+                  className="icon-button"
+                  aria-label={`Eliminar idea ${i + 1}`}
+                  onClick={() =>
+                    setNotes((current) =>
+                      current.filter((item) => item.id !== note.id),
+                    )
+                  }
                 >
-                  Imprimir Ficha
-                </button>
-
-                <button
-                  onClick={() => {
-                    tactileAudio.playMechanicalSnap();
-                    setExportModalOpen(false);
-                    if (onOpenSchedulerWithDesign) {
-                      onOpenSchedulerWithDesign({
-                        roomType: uploadedImage ? "Espacio Propio (Foto Subida)" : "Espacio Muestra Vanden",
-                        finishName: customFinishOverlay?.name,
-                        notesCount: userPins.length,
-                        furnitureCount: placedDecors.length,
-                      });
-                    }
-                  }}
-                  className="w-full sm:w-auto px-6 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-lg"
-                >
-                  <CalendarCheck className="w-4 h-4" />
-                  <span>Agendar Asesoría con este Diseño</span>
+                  <Trash2 size={15} />
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Dossier Modal */}
-      {dossierOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-3xl bg-[#131316] border border-[#c5a880]/60 p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto text-left">
+            ))}
             <button
-              onClick={() => setDossierOpen(false)}
-              className="absolute top-4 right-4 text-white/50 hover:text-white cursor-pointer"
+              className="text-link"
+              disabled={!notes.length && !pieces.length}
+              onClick={() => {
+                setNotes([]);
+                setPieces([]);
+              }}
             >
-              <X className="w-5 h-5" />
+              <RotateCcw size={15} />
+              Vaciar tablero
             </button>
-
-            <div className="border-b border-white/10 pb-4 mb-6 flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono tracking-widest text-[#c5a880] uppercase">
-                  Atelier Vanden • Dossier de Acabado de Espacio
-                </span>
-                <h3 className="font-editorial text-2xl sm:text-3xl text-white font-medium mt-1">
-                  Ficha Técnica & Mantenimiento
-                </h3>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <h4 className="font-editorial text-xl text-[#c5a880] mb-1">
-                  {selectedFinish.name}
-                </h4>
-                <p className="text-xs text-white/70 font-sans leading-relaxed">
-                  {selectedFinish.description}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                <div className="p-3 bg-white/[0.03] border border-white/10 space-y-1.5">
-                  <div className="text-[#c5a880] uppercase tracking-wider text-[10px]">
-                    Composición y Espesor
-                  </div>
-                  <div>• Composición: {selectedFinish.technicalSpecs.composition}</div>
-                  <div>• Espesor: {selectedFinish.technicalSpecs.thickness}</div>
-                  <div>• Color: {selectedFinish.technicalSpecs.colorCode}</div>
-                </div>
-
-                <div className="p-3 bg-white/[0.03] border border-white/10 space-y-1.5">
-                  <div className="text-[#c5a880] uppercase tracking-wider text-[10px]">
-                    Propiedades y Laboratorio
-                  </div>
-                  <div>• Resistencia: {selectedFinish.technicalSpecs.fireRating}</div>
-                  <div>• Acústica/Luz: {selectedFinish.technicalSpecs.acousticCoeff}</div>
-                  <div>• Laboratorio: {selectedFinish.technicalSpecs.supplier}</div>
-                </div>
-              </div>
-
-              <div className="p-4 bg-[#c5a880]/10 border-l-2 border-[#c5a880] text-xs font-sans text-white/90">
-                <strong>Recomendación del Estudio:</strong> {selectedFinish.recommendedFor}. Limpieza: {selectedFinish.cleaningEase}.
-              </div>
-
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-white/10">
-                <button
-                  onClick={() => setDossierOpen(false)}
-                  className="px-4 py-2 text-xs font-mono text-white/70 hover:text-white cursor-pointer"
-                >
-                  Cerrar
-                </button>
-                <button
-                  onClick={() => {
-                    tactileAudio.playMechanicalSnap();
-                    window.print();
-                  }}
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Imprimir / Descargar</span>
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
+        </div></details>
       )}
+      <Modal
+        open={zoom}
+        onClose={() => setZoom(false)}
+        title={`${roomName} · ${selected.name}`}
+        className="project-modal"
+      >
+        <div className="zoomed-room">
+          {tab === "materiales" ? <MaterialScene material={material} /> : <Image src={image} alt="Vista ampliada de tu referencia" fill unoptimized={!!upload} sizes="90vw" className="object-cover" />}
+        </div>
+        <p className="simulation-note">
+          Estudio visual de materiales. La especificación final se confirma con muestras físicas.
+        </p>
+      </Modal>
+      <Modal
+        open={!!pendingNote}
+        onClose={() => setPendingNote(null)}
+        title="Una idea para este espacio."
+      >
+        <form
+          className="consultation-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pendingNote || !noteText.trim()) return;
+            setNotes((current) => [
+              ...current,
+              {
+                id: crypto.randomUUID(),
+                ...pendingNote,
+                text: noteText.trim(),
+              },
+            ]);
+            setPendingNote(null);
+          }}
+        >
+          <label>
+            ¿Qué te gustaría cambiar?
+            <textarea
+              required
+              maxLength={300}
+              rows={3}
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder="Me gustaría una biblioteca con iluminación cálida…"
+            />
+          </label>
+          <div className="form-grid">
+            <label>
+              Posición horizontal
+              <input
+                type="range"
+                min={10}
+                max={90}
+                value={pendingNote?.x || 50}
+                onChange={(e) =>
+                  setPendingNote((current) =>
+                    current
+                      ? { ...current, x: Number(e.target.value) }
+                      : current,
+                  )
+                }
+              />
+            </label>
+            <label>
+              Posición vertical
+              <input
+                type="range"
+                min={10}
+                max={85}
+                value={pendingNote?.y || 50}
+                onChange={(e) =>
+                  setPendingNote((current) =>
+                    current
+                      ? { ...current, y: Number(e.target.value) }
+                      : current,
+                  )
+                }
+              />
+            </label>
+          </div>
+          <button className="button button-brass" type="submit">
+            Guardar idea <Plus size={18} />
+          </button>
+        </form>
+      </Modal>
+      <Modal
+        open={dossier}
+        onClose={() => setDossier(false)}
+        title="Tu selección, con intención."
+        className="dossier-modal"
+      >
+        <div
+          className="dossier-swatch"
+          style={{ background: selected.color }}
+        />
+        <p className="eyebrow">
+          {roomName} · {selected.name}
+        </p>
+        <h3>{selected.name}</h3>
+        <p>{selected.description}</p>
+        <h4>Ideas para mi espacio</h4>
+        <ul>
+          {notes.length ? (
+            notes.map((note) => <li key={note.id}>{note.text}</li>)
+          ) : (
+            <li>Aún no has añadido anotaciones.</li>
+          )}
+        </ul>
+        <h4>Referencias para mi espacio</h4>
+        <ul>
+          {pieces.length ? (
+            pieces.map((piece) => (
+              <li key={piece.id}>
+                {piece.decor.name} · {piece.decor.dimensions}
+              </li>
+            ))
+          ) : (
+            <li>Aún no has añadido piezas.</li>
+          )}
+        </ul>
+        <p className="simulation-note">
+          Selección conceptual. Las especificaciones se definen al desarrollar
+          el proyecto.
+        </p>
+        <div className="modal-footer">
+          <button
+            className="text-link"
+            onClick={() => downloadText("mi-ambiente-vanden.txt", summary)}
+          >
+            <Download size={16} />
+            Guardar resumen
+          </button>
+          <button className="text-link" onClick={() => window.print()}>
+            Imprimir / PDF
+          </button>
+          <button className="button button-brass" onClick={requestDesign}>
+            Conversar sobre mi idea <ArrowUpRight size={16} />
+          </button>
+        </div>
+      </Modal>
     </section>
+  );
+}
+function BoardPiece({
+  piece,
+  bounds,
+  onMove,
+  onRemove,
+}: {
+  piece: Piece;
+  bounds: React.RefObject<HTMLDivElement | null>;
+  onMove: (change: Partial<Piece>) => void;
+  onRemove: () => void;
+}) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const clamp = (value: number) => Math.min(82, Math.max(2, value));
+  const keyboard = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const delta = moves[e.key];
+    if (delta) {
+      e.preventDefault();
+      onMove({
+        x: clamp(piece.x + delta[0] * (e.shiftKey ? 5 : 1)),
+        y: clamp(piece.y + delta[1] * (e.shiftKey ? 5 : 1)),
+      });
+    }
+  };
+  return (
+    <motion.div
+      className="board-piece"
+      drag
+      dragConstraints={bounds}
+      dragMomentum={false}
+      dragElastic={0}
+      onDragEnd={(_, info) => {
+        const rect = bounds.current?.getBoundingClientRect();
+        if (rect)
+          onMove({
+            x: clamp(piece.x + (info.offset.x / rect.width) * 100),
+            y: clamp(piece.y + (info.offset.y / rect.height) * 100),
+          });
+        x.set(0);
+        y.set(0);
+      }}
+      style={{
+        left: `${piece.x}%`,
+        top: `${piece.y}%`,
+        x,
+        y,
+        width: `${Math.round(19 * piece.scale)}%`,
+      }}
+      tabIndex={0}
+      role="group"
+      aria-label={`${piece.decor.name}, usa las flechas para mover`}
+      onKeyDown={keyboard}
+    >
+      <div className="board-piece-image">
+        <Image
+          src={piece.decor.imageUrl}
+          alt={piece.decor.name}
+          fill
+          sizes="200px"
+          className="object-cover"
+          draggable={false}
+        />
+      </div>
+      <div
+        className="board-piece-controls"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <button
+          aria-label={`Reducir ${piece.decor.name}`}
+          onClick={() => onMove({ scale: Math.max(0.6, piece.scale - 0.1) })}
+        >
+          <Minus size={14} />
+        </button>
+        <button
+          aria-label={`Ampliar ${piece.decor.name}`}
+          onClick={() => onMove({ scale: Math.min(1.6, piece.scale + 0.1) })}
+        >
+          <Plus size={14} />
+        </button>
+        <button aria-label={`Eliminar ${piece.decor.name}`} onClick={onRemove}>
+          <Trash2 size={14} />
+        </button>
+      </div>
+    </motion.div>
   );
 }

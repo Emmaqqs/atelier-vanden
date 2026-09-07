@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier Vanden
 
-## Getting Started
+Demo de arquitectura e interiorismo para casas y oficinas. Next.js 16.3.4, React 19, Tailwind CSS 4, Framer Motion y Lucide. Conserva el entorno y las dependencias del proyecto original.
 
-First, run the development server:
+## Desarrollo
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre la dirección que muestre Next.js. Si ya existe un servidor para este proyecto, reutilízalo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Experiencia
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Portada fotográfica con escenas de luz y movimiento que respeta la preferencia de movimiento reducido.
+- Presentación del estudio y servicios para vivienda u oficina.
+- Portafolio filtrable, galería horizontal opcional y favoritos guardados solamente en el navegador.
+- Fichas de proyecto con fotografías, paleta, mobiliario y dossier imprimible. El diálogo de impresión del navegador permite guardar como PDF.
+- Explorador de materiales con ajuste de tono y temperatura de luz.
+- Tablero de inspiración: fotografías JPG, PNG o WebP de hasta 8 MB, anotaciones y referencias de mobiliario que se pueden mover con ratón, tacto o teclado.
+- Comparación conceptual que funciona con un control de rango nativo, teclado y pantalla táctil.
+- Proceso interactivo de cinco etapas, preguntas frecuentes y planificador de alcance.
+- Solicitud de conversación con fechas futuras, validación y descarga de un resumen.
 
-## Learn More
+## Contenido y límites de la demo
 
-To learn more about Next.js, take a look at the following resources:
+Atelier Vanden es la identidad de muestra heredada del proyecto. El portafolio, los datos y las imágenes de Unsplash son referencias conceptuales: no representan obras verificadas del estudio. El comparador usa fotografías diferentes, no un antes/después de una misma obra. El laboratorio aproxima colores sobre la imagen completa; no genera renders ni reconoce superficies. Las piezas de mobiliario son referencias fotográficas sin escala real.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Los valores del planificador son ilustrativos. Antes de presentar una propuesta comercial definitiva, hay que sustituirlos por parámetros del arquitecto y confirmar alcance, impuestos, permisos y calendario.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+El formulario **no envía datos ni reserva citas**. No hay servicios externos de correo ni agenda conectados. Sus datos se mantienen en memoria mientras el diálogo está abierto; el resumen se descarga solo al solicitarlo. Las fotografías cargadas permanecen en memoria y desaparecen al recargar. Los favoritos sí se conservan en `localStorage` y se pueden quitar desde el portafolio.
 
-## Deploy on Vercel
+## Verificación
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+npm run lint
+npm test
+npm run check:assets
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Las pruebas del planificador requieren Node.js 24 o una versión que soporte ejecutar TypeScript directamente. Cubren superficies inválidas, coherencia de rangos, fines de semana y cambio de año. Las fechas son preferencias ilustrativas; no validan festivos ni disponibilidad real.
+
+La comprobación de imágenes requiere red y guarda su resultado en `artifacts/asset-check.json`. La compilación y estas pruebas no sustituyen la revisión visual en navegadores y dispositivos.
+
+## Archivos principales
+
+- `src/app/page.tsx`: orden de secciones y coordinación del formulario.
+- `src/app/globals.css`: dirección visual y comportamiento adaptable.
+- `src/components/ui/Modal.tsx`: diálogos nativos con foco contenido, Escape y restauración del foco.
+- `src/components/WallSimulator.tsx`: paleta y tablero de inspiración.
+- `src/utils/projectPlanning.ts`: cálculos y fechas del planificador.
+- `src/data/studioData.ts`: datos conceptuales del portafolio y referencias.
+
+Para publicar, conectar un servicio de contacto real y reemplazar los datos de muestra por material aprobado por el estudio. Esta entrega mantiene el flujo local de Next.js del repositorio.

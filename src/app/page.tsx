@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ViewModeProvider } from "@/context/ViewModeContext";
-import { CustomCursor } from "@/components/CustomCursor";
+import { MotionConfig } from "framer-motion";
 import { TopBar } from "@/components/TopBar";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
@@ -14,14 +14,17 @@ import { EstimatorWizard } from "@/components/EstimatorWizard";
 import { ManifestoAndFaq } from "@/components/ManifestoAndFaq";
 import { Footer } from "@/components/Footer";
 import { SchedulerModal } from "@/components/SchedulerModal";
+import { StudioIntro } from "@/components/StudioIntro";
+import { ChapterNav } from "@/components/ChapterNav";
+import type { ProjectBrief } from "@/components/EstimatorWizard";
 
 export default function Home() {
   const [schedulerOpen, setSchedulerOpen] = useState<boolean>(false);
   const [preloadData, setPreloadData] = useState<{
-    propertyType: string;
-    area: number;
-    intervention: string;
-    estimatedWeeks: number;
+    propertyType?: string;
+    area?: number;
+    intervention?: string;
+    estimatedWeeks?: number;
   } | null>(null);
 
   const handleOpenScheduler = () => {
@@ -29,12 +32,7 @@ export default function Home() {
     setSchedulerOpen(true);
   };
 
-  const handleScheduleWithData = (data: {
-    propertyType: string;
-    area: number;
-    intervention: string;
-    estimatedWeeks: number;
-  }) => {
+  const handleScheduleWithData = (data: ProjectBrief) => {
     setPreloadData(data);
     setSchedulerOpen(true);
   };
@@ -47,58 +45,64 @@ export default function Home() {
   }) => {
     setPreloadData({
       propertyType: design.roomType,
-      area: 280,
       intervention: `Diseño de Espacio (${design.furnitureCount} piezas de mobiliario, acabado ${design.finishName || "personalizado"}, ${design.notesCount} notas de intervención)`,
-      estimatedWeeks: 10,
     });
     setSchedulerOpen(true);
   };
 
   return (
-    <ViewModeProvider>
-      <div className="relative min-h-screen bg-[#0d0d0e] text-[#e8e4dc] selection:bg-[#9d7e53] selection:text-[#0d0d0e]">
-        {/* Custom Adaptive Magnetic Cursor */}
-        <CustomCursor />
+    <MotionConfig reducedMotion="user">
+      <ViewModeProvider>
+        <div className="relative min-h-screen bg-[#0d0d0e] text-[#e8e4dc] selection:bg-[#9d7e53] selection:text-[#0d0d0e]">
+          {/* Custom Adaptive Magnetic Cursor */}
+          <a href="#contenido" className="skip-link">
+            Ir al contenido
+          </a>
 
-        {/* Top Graphic Scale & Status Bar with ViewMode Switcher */}
-        <TopBar onOpenScheduler={handleOpenScheduler} />
+          {/* Top Graphic Scale & Status Bar with ViewMode Switcher */}
+          <TopBar />
+          <ChapterNav />
 
-        {/* Floating Collapsible Sticky Navbar */}
-        <Navbar onOpenScheduler={handleOpenScheduler} />
+          {/* Floating Collapsible Sticky Navbar */}
+          <Navbar onOpenScheduler={handleOpenScheduler} />
 
-        <main className="w-full">
-          {/* Hero Section with masked line reveal, ambient light switch, and finish ticker */}
-          <Hero onOpenScheduler={handleOpenScheduler} />
+          <main id="contenido" className="w-full">
+            {/* Hero Section with masked line reveal, ambient light switch, and finish ticker */}
+            <Hero onOpenScheduler={handleOpenScheduler} />
+            <StudioIntro onOpenScheduler={handleOpenScheduler} />
+            <ProjectsGallery onOpenScheduler={handleOpenScheduler} />
 
-          {/* Core Interactive Space Simulator with Upload, Hotspots, Draggable Scalable Pieces & Design Export */}
-          <WallSimulator onOpenSchedulerWithDesign={handleScheduleWithDesign} />
+            {/* Core Interactive Space Simulator with Upload, Hotspots, Draggable Scalable Pieces & Design Export */}
+            <WallSimulator
+              onOpenSchedulerWithDesign={handleScheduleWithDesign}
+            />
 
-          {/* Split-screen Before/After Slider: Espacio Vacío vs Entrega Final (3 distinct spaces with clip-path) */}
-          <BeforeAfterSlider />
+            {/* Split-screen Before/After Slider: Espacio Vacío vs Entrega Final (3 distinct spaces with clip-path) */}
+            <BeforeAfterSlider />
 
-          {/* Horizontal Rail Projects Gallery with Multi-Image Carousels & Moodboard Modal */}
-          <ProjectsGallery />
+            {/* Horizontal Rail Projects Gallery with Multi-Image Carousels & Moodboard Modal */}
 
-          {/* 5-Step Process, Specialists Matrix & Studio Metrics */}
-          <SiteLogSection />
+            {/* 5-Step Process, Specialists Matrix & Studio Metrics */}
+            <SiteLogSection />
 
-          {/* 3-Step Parametric Execution & Cost Estimator Wizard */}
-          <EstimatorWizard onScheduleWithData={handleScheduleWithData} />
+            {/* 3-Step Parametric Execution & Cost Estimator Wizard */}
+            <EstimatorWizard onScheduleWithData={handleScheduleWithData} />
 
-          {/* Editorial Author Manifesto & Municipal Logistics FAQ */}
-          <ManifestoAndFaq />
-        </main>
+            {/* Editorial Author Manifesto & Municipal Logistics FAQ */}
+            <ManifestoAndFaq />
+          </main>
 
-        {/* Architectural Monolithic Footer */}
-        <Footer onOpenScheduler={handleOpenScheduler} />
+          {/* Architectural Monolithic Footer */}
+          <Footer onOpenScheduler={handleOpenScheduler} />
 
-        {/* Technical & Design Consultation Booking Modal */}
-        <SchedulerModal
-          isOpen={schedulerOpen}
-          onClose={() => setSchedulerOpen(false)}
-          preloadData={preloadData}
-        />
-      </div>
-    </ViewModeProvider>
+          {/* Technical & Design Consultation Booking Modal */}
+          <SchedulerModal
+            isOpen={schedulerOpen}
+            onClose={() => setSchedulerOpen(false)}
+            preloadData={preloadData}
+          />
+        </div>
+      </ViewModeProvider>
+    </MotionConfig>
   );
 }
