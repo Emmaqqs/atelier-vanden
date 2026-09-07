@@ -3,7 +3,19 @@
 import React, { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { tactileAudio } from "@/utils/audio";
-import { MoveHorizontal, Info, ShieldCheck, Sparkles, Sofa, Utensils, Bed, Check } from "lucide-react";
+import {
+  MoveHorizontal,
+  Info,
+  ShieldCheck,
+  Sparkles,
+  Sofa,
+  Utensils,
+  Bed,
+  Check,
+  Layers,
+  Wrench,
+  HeartHandshake,
+} from "lucide-react";
 import { BEFORE_AFTER_SPACES, BeforeAfterSpace } from "@/data/studioData";
 import { useViewMode } from "@/context/ViewModeContext";
 
@@ -64,15 +76,21 @@ export function BeforeAfterSlider() {
           <div>
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-3">
               <span className="w-2 h-2 bg-[#9d7e53]" />
-              <span>Módulo 02 / Transformación de Interiorismo 1:1</span>
+              <span>
+                {mode === "habitable"
+                  ? "Módulo 02 / Transformación de tu Espacio"
+                  : "Módulo 02 / Cotejo Arquitectónico 1:1"}
+              </span>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
-              Antes vs. Después de la Intervención
+              {mode === "habitable"
+                ? "Antes vs. Después de la Intervención"
+                : "Estado Previo vs. Proyecto de Interiorismo"}
             </h2>
             <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
               {mode === "habitable"
-                ? "“De un departamento vacío y frío al hogar cálido donde siempre querrás estar.”"
-                : "“Cotejo de estado previo sin amueblar vs. proyecto integral de arquitectura interior y ebanistería.”"}
+                ? `“${activeSpace.buyerHeading}”`
+                : `“${activeSpace.techHeading}”`}
             </p>
           </div>
 
@@ -104,10 +122,11 @@ export function BeforeAfterSlider() {
         <div className="mb-6 p-4 bg-[#141417] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
           <div className="space-y-0.5">
             <span className="text-[10px] font-mono text-[#9d7e53] uppercase tracking-wider">
-              {activeSpace.roomType} • {activeSpace.location}
+              {activeSpace.roomType} • {activeSpace.location} • {activeSpace.scope}
             </span>
             <p className="text-xs sm:text-sm text-white/90 font-sans">
-              <strong>El cambio:</strong> {activeSpace.humanDifference}
+              <strong>{mode === "habitable" ? "La transformación:" : "Criterio de intervención:"}</strong>{" "}
+              {mode === "habitable" ? activeSpace.buyerSummary : activeSpace.techSummary}
             </p>
           </div>
           <div className="text-[11px] font-mono text-white/50 shrink-0">
@@ -134,7 +153,7 @@ export function BeforeAfterSlider() {
             />
             {/* After Label Badge */}
             <div className="absolute top-6 right-6 z-20 px-3.5 py-1.5 bg-[#0d0d0e]/85 backdrop-blur-md border border-[#c5a880] text-[11px] font-mono uppercase tracking-widest text-[#c5a880]">
-              [DESPUÉS: DISEÑADO & AMUEBLADO]
+              {activeSpace.afterLabel}
             </div>
           </div>
 
@@ -154,7 +173,7 @@ export function BeforeAfterSlider() {
             />
             {/* Before Label Badge */}
             <div className="absolute top-6 left-6 z-20 px-3.5 py-1.5 bg-[#0d0d0e]/85 backdrop-blur-md border border-white/30 text-[11px] font-mono uppercase tracking-widest text-[#e8e4dc]">
-              [ANTES: DEPARTAMENTO VACÍO]
+              {activeSpace.beforeLabel}
             </div>
           </div>
 
@@ -204,7 +223,11 @@ export function BeforeAfterSlider() {
                     <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
                       <div className="flex items-center space-x-1">
                         <Info className="w-3 h-3" />
-                        <span>Detalle de Interiorismo</span>
+                        <span>
+                          {mode === "habitable"
+                            ? "Detalle de Confort"
+                            : "Ficha Técnica de Detalle"}
+                        </span>
                       </div>
                       <button
                         onClick={() => setActiveAnnotation(null)}
@@ -217,25 +240,23 @@ export function BeforeAfterSlider() {
                     <div className="mt-2 space-y-2 text-xs font-sans">
                       <div className="p-2 bg-white/[0.02] border-l-2 border-white/30">
                         <div className="text-[10px] font-mono text-white/50 uppercase">
-                          En el Espacio Vacío:
+                          Estado Previo (Vacío):
                         </div>
-                        <div className="font-semibold text-white/90">{ann.beforeTitle}</div>
-                        <div className="text-white/60 text-[11px] mt-0.5">{ann.beforeDesc}</div>
+                        <div className="font-semibold text-white/90">{ann.beforeText}</div>
                       </div>
 
                       <div className="p-2 bg-[#9d7e53]/10 border-l-2 border-[#c5a880]">
                         <div className="text-[10px] font-mono text-[#c5a880] uppercase">
                           Con el Diseño de Vanden:
                         </div>
-                        <div className="font-semibold text-[#f4f3ef]">{ann.afterTitle}</div>
-                        <div className="text-white/80 text-[11px] mt-0.5">{ann.afterDesc}</div>
+                        <div className="font-semibold text-[#f4f3ef]">{ann.afterText}</div>
                       </div>
 
                       <div className="p-2 bg-[#c5a880]/15 border border-[#c5a880]/30 text-[11px] font-sans text-[#e8e4dc]">
                         <span className="font-semibold text-[#c5a880] block text-[10px] font-mono uppercase">
-                          Lo que ganas tú como habitante:
+                          {mode === "habitable" ? "Lo que ganas tú al vivir aquí:" : "Especificación Técnica:"}
                         </span>
-                        {ann.humanBenefit}
+                        {mode === "habitable" ? ann.buyerBenefit : ann.techSpec}
                       </div>
                     </div>
                   </div>
@@ -250,39 +271,45 @@ export function BeforeAfterSlider() {
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
               <Sofa className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Mobiliario a la Medida Exacta</span>
+              <span>{mode === "habitable" ? "Mobiliario a Medida" : "Ebanistería Integrada"}</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Aprovechamiento Total
+              {mode === "habitable" ? "Aprovechamiento Total" : "Modulación Milimétrica"}
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Diseñamos sofás, clósets y libreros milimétricamente adaptados a la geometría de tu departamento.
+              {mode === "habitable"
+                ? "Diseñamos sofás, clósets y libreros adaptados exactamente a tu espacio para que no sobre ni falte un centímetro."
+                : "Fabricación a medida con herrajes ocultos Blum, tolerancias < 1.0 mm y madera estufada de primera calidad."}
             </p>
           </div>
 
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
               <Sparkles className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Luz Cálida sin Deslumbramientos</span>
+              <span>{mode === "habitable" ? "Luz que Relaja" : "Luminotecnia 2700K"}</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Iluminación que Abraza
+              {mode === "habitable" ? "Iluminación Acogedora" : "CRI > 98 & Escenas DALI"}
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Eliminamos los focos fríos de techo para crear una iluminación indirecta y relajante al 100%.
+              {mode === "habitable"
+                ? "Eliminamos los focos fríos de techo. Creamos una luz indirecta suave y dorada para tus noches de lectura y descanso."
+                : "Fosas perimetrales rasantes, control de deslumbramiento UGR < 16 e integración domótica con escenas circadianas."}
             </p>
           </div>
 
           <div className="p-4 bg-[#131315] border border-white/[0.06]">
             <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53] mb-1">
               <ShieldCheck className="w-3.5 h-3.5 text-[#9d7e53]" />
-              <span>Entrega Llave en Mano</span>
+              <span>{mode === "habitable" ? "Entrega Llave en Mano" : "Garantía de 5 Años"}</span>
             </div>
             <h5 className="font-editorial text-lg text-white font-medium">
-              Cero Esfuerzo para Ti
+              {mode === "habitable" ? "Cero Estrés para Ti" : "Auditoría de Calidad"}
             </h5>
             <p className="text-xs text-white/60 font-sans mt-1">
-              Te entregamos tu hogar completamente amueblado, limpio y listo para disfrutar con tu familia.
+              {mode === "habitable"
+                ? "Te entregamos tu departamento 100% amueblado, aromatizado, limpio y listo para que lo disfrutes desde el día uno."
+                : "Checklist de 120 puntos de control de acabados, póliza de garantía por escrito y manual de mantenimiento preventivo."}
             </p>
           </div>
         </div>

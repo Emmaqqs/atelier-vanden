@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Volume2, VolumeX, Eye, Compass, HeartHandshake, Wrench } from "lucide-react";
+import { Volume2, VolumeX, Eye, Compass, HeartHandshake, Wrench, Sparkles } from "lucide-react";
 import { tactileAudio } from "@/utils/audio";
 import { useViewMode } from "@/context/ViewModeContext";
 
@@ -48,11 +48,9 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
     }
   };
 
-  const currentMetricDistance = ((scrollProgress / 100) * 42.8).toFixed(2);
-
   return (
     <header className="sticky top-0 z-50 w-full bg-[#0d0d0e]/95 backdrop-blur-md border-b border-white/[0.07] lights-dimmable select-none transition-opacity duration-500">
-      {/* Top Graphic Scale Ruler */}
+      {/* Top Graphic Progress Indicator */}
       <div className="relative w-full h-1 bg-[#18181b] overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-[#9d7e53] via-[#c5a880] to-[#e8e4dc] transition-all duration-150 ease-out"
@@ -62,60 +60,63 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
 
       {/* Primary Top Bar Contents */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between text-[11px] font-mono tracking-wider">
-        {/* Left: Topographic / CAD Datum */}
+        {/* Left: Studio Location & Focus */}
         <div className="flex items-center space-x-4 text-[#e8e4dc]/60">
           <div className="flex items-center space-x-1.5">
-            <Compass className="w-3.5 h-3.5 text-[#9d7e53]" />
-            <span className="hidden sm:inline">COORD:</span>
-            <span className="text-[#e8e4dc]/90 font-medium">19°25&apos;57&quot;N 99°08&apos;00&quot;W</span>
+            <span className="w-2 h-2 rounded-full bg-[#9d7e53]" />
+            <span className="text-[#e8e4dc]/90 font-medium">ATELIER VANDEN</span>
           </div>
           <span className="text-white/20 hidden md:inline">|</span>
           <div className="hidden md:flex items-center space-x-1">
-            <span>COTA:</span>
-            <span className="text-[#c5a880] font-medium">+2,240 M.S.N.M.</span>
+            <span>SEDE:</span>
+            <span className="text-[#c5a880] font-medium">POLANCO / CDMX</span>
           </div>
           <span className="text-white/20 hidden lg:inline">|</span>
           <div className="hidden lg:flex items-center space-x-1">
-            <span>ESCALA 1:50</span>
-            <span className="text-white/40">[{currentMetricDistance}m / 42.80m]</span>
+            <span>ESPECIALIDAD:</span>
+            <span className="text-white/70">INTERIORISMO & EBANISTERÍA</span>
           </div>
         </div>
 
-        {/* Center: Global Mode Switcher (Habitable / Cliente vs Técnico / DRO) */}
-        <div className="flex items-center bg-[#18181c] border border-white/10 p-0.5 rounded-xs">
+        {/* Center: Global Dual-Mode Switcher (Modo Comprador vs Modo Técnico) */}
+        <div className="flex items-center bg-[#161619] border border-[#c5a880]/30 p-0.5 rounded-xs shadow-inner">
           <button
-            onClick={toggleMode}
-            className={`flex items-center space-x-1.5 px-2.5 py-0.5 rounded-xs transition-colors cursor-pointer ${
+            onClick={() => {
+              if (mode !== "habitable") toggleMode();
+            }}
+            className={`flex items-center space-x-1.5 px-3 py-1 rounded-xs transition-all cursor-pointer ${
               mode === "habitable"
-                ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
+                ? "bg-[#c5a880] text-[#0d0d0e] font-bold shadow-md"
                 : "text-white/50 hover:text-white"
             }`}
-            title="Explicaciones en lenguaje cálido de confort para el comprador"
+            title="Explicaciones en lenguaje cálido, sin tecnicismos difíciles, enfocado en confort y tranquilidad"
           >
-            <HeartHandshake className="w-3 h-3" />
-            <span className="text-[10px]">Modo Comprador</span>
+            <HeartHandshake className="w-3.5 h-3.5" />
+            <span className="text-[10px] uppercase font-semibold tracking-wide">Modo Comprador</span>
           </button>
           <button
-            onClick={toggleMode}
-            className={`flex items-center space-x-1.5 px-2.5 py-0.5 rounded-xs transition-colors cursor-pointer ${
+            onClick={() => {
+              if (mode !== "tecnico") toggleMode();
+            }}
+            className={`flex items-center space-x-1.5 px-3 py-1 rounded-xs transition-all cursor-pointer ${
               mode === "tecnico"
-                ? "bg-[#c5a880] text-[#0d0d0e] font-semibold"
+                ? "bg-[#c5a880] text-[#0d0d0e] font-bold shadow-md"
                 : "text-white/50 hover:text-white"
             }`}
-            title="Datos técnicos milimétricos y normativas para arquitectos/ingenieros"
+            title="Datos de taller, tolerancias milimétricas, tipos de maderas y fichas técnicas"
           >
-            <Wrench className="w-3 h-3" />
-            <span className="text-[10px]">Modo Técnico</span>
+            <Wrench className="w-3.5 h-3.5" />
+            <span className="text-[10px] uppercase font-semibold tracking-wide">Modo Técnico</span>
           </button>
         </div>
 
-        {/* Right: Controls (Sound, Lights Out, Quick Booking) */}
+        {/* Right: Controls (Sound, Immersion, Quick Booking) */}
         <div className="flex items-center space-x-3">
           {/* Audio Feedback Toggle */}
           <button
             onClick={toggleSound}
-            title={soundEnabled ? "Desactivar clic táctil" : "Activar clic táctil"}
-            className="flex items-center space-x-1 text-[#e8e4dc]/70 hover:text-[#c5a880] transition-colors py-1 px-1.5 rounded hover:bg-white/[0.04]"
+            title={soundEnabled ? "Desactivar retroalimentación táctil" : "Activar retroalimentación táctil"}
+            className="flex items-center space-x-1 text-[#e8e4dc]/70 hover:text-[#c5a880] transition-colors py-1 px-1.5 rounded hover:bg-white/[0.04] cursor-pointer"
           >
             {soundEnabled ? (
               <>
@@ -135,8 +136,8 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
           {/* Lights Out Toggle */}
           <button
             onClick={toggleLightsOut}
-            title="Modo Lights Out: Inmersión visual pura"
-            className={`flex items-center space-x-1 transition-colors py-1 px-1.5 rounded hover:bg-white/[0.04] ${
+            title="Modo Inmersión: visualización pura sin distracciones"
+            className={`flex items-center space-x-1 transition-colors py-1 px-1.5 rounded hover:bg-white/[0.04] cursor-pointer ${
               lightsOut ? "text-[#c5a880] font-medium" : "text-[#e8e4dc]/70 hover:text-white"
             }`}
           >
@@ -152,9 +153,9 @@ export function TopBar({ onOpenScheduler }: TopBarProps) {
               tactileAudio.playClick(1500);
               onOpenScheduler();
             }}
-            className="text-[10px] uppercase tracking-wider text-[#0d0d0e] bg-[#c5a880] hover:bg-[#dfcaa8] px-2.5 py-1 font-semibold rounded-xs transition-colors"
+            className="text-[10px] uppercase tracking-wider text-[#0d0d0e] bg-[#c5a880] hover:bg-[#dfcaa8] px-2.5 py-1 font-semibold rounded-xs transition-colors cursor-pointer"
           >
-            Inspección
+            Asesoría
           </button>
         </div>
       </div>
