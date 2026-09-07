@@ -39,6 +39,21 @@ export default function Home() {
     setSchedulerOpen(true);
   };
 
+  const handleScheduleWithDesign = (design: {
+    roomType: string;
+    finishName?: string;
+    notesCount: number;
+    furnitureCount: number;
+  }) => {
+    setPreloadData({
+      propertyType: design.roomType,
+      area: 280,
+      intervention: `Diseño de Espacio (${design.furnitureCount} piezas de mobiliario, acabado ${design.finishName || "personalizado"}, ${design.notesCount} notas de intervención)`,
+      estimatedWeeks: 10,
+    });
+    setSchedulerOpen(true);
+  };
+
   return (
     <ViewModeProvider>
       <div className="relative min-h-screen bg-[#0d0d0e] text-[#e8e4dc] selection:bg-[#9d7e53] selection:text-[#0d0d0e]">
@@ -52,19 +67,19 @@ export default function Home() {
         <Navbar onOpenScheduler={handleOpenScheduler} />
 
         <main className="w-full">
-          {/* Hero Section with masked line reveal, inverse scale, and finish ticker */}
+          {/* Hero Section with masked line reveal, ambient light switch, and finish ticker */}
           <Hero onOpenScheduler={handleOpenScheduler} />
 
-          {/* Core Interactive Wall Simulator with 'Pruébalo en tu Muro', Upload, Hotspots, X-Ray & Kelvin Control */}
-          <WallSimulator />
+          {/* Core Interactive Space Simulator with Upload, Hotspots, Draggable Scalable Pieces & Design Export */}
+          <WallSimulator onOpenSchedulerWithDesign={handleScheduleWithDesign} />
 
-          {/* Split-screen Before/After Slider: Obra Gris vs Entrega Final (3 distinct spaces with clip-path) */}
+          {/* Split-screen Before/After Slider: Espacio Vacío vs Entrega Final (3 distinct spaces with clip-path) */}
           <BeforeAfterSlider />
 
-          {/* Horizontal Rail Projects Gallery & Blueprint CAD Modal */}
+          {/* Horizontal Rail Projects Gallery with Multi-Image Carousels & Moodboard Modal */}
           <ProjectsGallery />
 
-          {/* Site Execution, 90-Day Timeline, Craftsmen Matrix & 1:1 Joints */}
+          {/* 5-Step Process, Specialists Matrix & Studio Metrics */}
           <SiteLogSection />
 
           {/* 3-Step Parametric Execution & Cost Estimator Wizard */}
@@ -77,7 +92,7 @@ export default function Home() {
         {/* Architectural Monolithic Footer */}
         <Footer onOpenScheduler={handleOpenScheduler} />
 
-        {/* On-Site Technical Inspection Booking Modal */}
+        {/* Technical & Design Consultation Booking Modal */}
         <SchedulerModal
           isOpen={schedulerOpen}
           onClose={() => setSchedulerOpen(false)}

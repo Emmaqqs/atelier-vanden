@@ -75,8 +75,7 @@ export interface InteriorProject {
   area: string;
   duration: string;
   leadDesigner: string;
-  heroImage: string;
-  galleryImages: string[];
+  images: string[];
   buyerStory: string;
   techOverview: string;
   colorPalette: { name: string; hex: string }[];
@@ -101,7 +100,7 @@ export interface CraftProfile {
   trade: string;
   buyerRole: string;
   techRole: string;
-  guild: string;
+  teamDivision: string;
   experience: string;
 }
 
@@ -109,35 +108,35 @@ export const WALL_FINISHES: WallFinish[] = [
   {
     id: "microcemento",
     name: "Microcemento Mineral Continuo",
-    subtitle: "Paredes y pisos fluidos sin juntas de azulejo",
+    subtitle: "Superficies fluidas de alta resistencia sin juntas",
     category: "Revestimiento Mineral",
-    description: "Revestimiento polimérico mineral continuo de 3 mm sin boquillas ni ranuras.",
-    buyerTitle: "Paredes sedosas, fáciles de limpiar y con máxima luz",
+    description: "Revestimiento polimérico mineral continuo de 3.2 mm sin boquillas ni ranuras.",
+    buyerTitle: "Paredes impecables, fáciles de limpiar y con máxima amplitud visual",
     buyerDescription:
-      "Al no tener boquillas ni divisiones como el azulejo, no junta polvo ni suciedad. Con solo pasar un paño húmedo queda impecable y hace que la habitación se sienta el doble de grande y luminosa.",
-    buyerBenefit: "100% impermeable: no absorbe manchas de vino, café ni grasa.",
-    cleaningEase: "Muy fácil: paño suave y agua tibia",
-    recommendedFor: "Sala de estar, muros de acento, baños y cocina",
+      "Al no tener boquillas ni divisiones, no acumula polvo ni suciedad. Con solo pasar un paño húmedo queda perfecto, proyectando una imagen ejecutiva moderna y luminosa en tu oficina o residencia.",
+    buyerBenefit: "100% sellado: resistente al café, tintas, manchas y uso rudo corporativo.",
+    cleaningEase: "Mantenimiento cero: paño suave y agua tibia",
+    recommendedFor: "Salas de consejo, recepciones, muros de acento y áreas ejecutivas",
     colorTone: "#55524e",
     textureImage:
       "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?q=80&w=1600&auto=format&fit=crop",
     macroImage:
       "https://images.unsplash.com/photo-1518640467707-6811f4a6ab73?q=80&w=1200&auto=format&fit=crop",
     technicalSpecs: {
-      composition: "Base cal aérea + cuarzo micronizado + barniz poliuretánico",
+      composition: "Base cal aérea + cuarzo micronizado + barniz poliuretánico bicomponente",
       thickness: "3.2 mm en 4 manos cruzadas",
       fireRating: "Euroclase A1 Incombustible",
       acousticCoeff: "Reflectancia lumínica LRV = 42%",
-      supplier: "Calicanto Mineral Surfaces Lab",
-      colorCode: "NCS S 3502-Y (Ceniza Nórdica)",
+      supplier: "Laboratorio de Superficies Vanden",
+      colorCode: "NCS S 3502-Y (Ceniza Mineral)",
     },
     hotspots: [
       {
         id: "mc-1",
         x: 30,
         y: 35,
-        title: "Superficie Continua Sellada",
-        buyerNote: "Cero acumulación de mugre; la pared se mantiene como nueva por años.",
+        title: "Superficie Continua Monolítica",
+        buyerNote: "Cero acumulación de polvo; tu espacio conserva una apariencia pulcra por años.",
         techNote: "Sellado hidrofugante con siloxano coloidal. Absorción capilar < 0.02%.",
       },
       {
@@ -145,7 +144,7 @@ export const WALL_FINISHES: WallFinish[] = [
         x: 65,
         y: 55,
         title: "Esquinas sin Despostillados",
-        buyerNote: "Resiste roces de aspiradoras y muebles sin cuartearse.",
+        buyerNote: "Resiste el tránsito diario de sillas y equipos sin cuartearse.",
         techNote: "Armado de vértice con cantonera oculta de fibra de carbono.",
       },
     ],
@@ -153,26 +152,26 @@ export const WALL_FINISHES: WallFinish[] = [
   {
     id: "nogal",
     name: "Lambrín de Nogal Americano",
-    subtitle: "Listonado de madera noble con veta continua",
+    subtitle: "Listonado acústico de madera noble con veta continua",
     category: "Ebanistería Fina",
-    description: "Panelado acústico de nogal americano seleccionado con cámara de aire despresurizada.",
-    buyerTitle: "Calidez de madera natural que silencia el eco de tu casa",
+    description: "Panelado acústico de nogal americano seleccionado con cámara fonoabsorbente oculta.",
+    buyerTitle: "Calidez ejecutiva que elimina el eco en llamadas y reuniones",
     buyerDescription:
-      "La madera noble aporta una atmósfera acogedora incomparable. Es ideal para la pared donde va la televisión o el cabecero de tu cama, porque absorbe el eco y crea un ambiente silencioso y relajante.",
-    buyerBenefit: "Acabado mate que no refleja reflejos molestos de pantallas.",
-    cleaningEase: "Mantenimiento cero: solo retirar polvo con plumero",
-    recommendedFor: "Muro de TV en sala, cabecero de recámara y estudio",
+      "La madera noble aporta una presencia imponente y acogedora. Es idónea para salas de juntas, despachos privados y muros multimedia, porque absorbe el eco y garantiza privacidad total en conversaciones confidenciales.",
+    buyerBenefit: "Acabado mate antideslumbrante: ideal para pantallas y videollamadas.",
+    cleaningEase: "Mantenimiento sencillo: plumero o paño seco de microfibra",
+    recommendedFor: "Salas de consejo, despachos de dirección, muros de TV y bibliotecas",
     colorTone: "#3b281b",
     textureImage:
       "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1600&auto=format&fit=crop",
     macroImage:
       "https://images.unsplash.com/photo-1549488344-cbb6c34cf08b?q=80&w=1200&auto=format&fit=crop",
     technicalSpecs: {
-      composition: "Nogal negro americano seleccionado (Juglans nigra)",
-      thickness: "22 mm tablero macizo + 35 mm cámara",
+      composition: "Nogal negro americano seleccionado (Juglans nigra) estufado al 7%",
+      thickness: "22 mm tablero macizo + 35 mm cámara fonoabsorbente",
       fireRating: "B-s1,d0 con barniz ignífugo",
-      acousticCoeff: "Coeficiente de absorción acústica NRC = 0.85",
-      supplier: "Atelier de Ebanistería Vanden",
+      acousticCoeff: "Coeficiente de absorción acústica NRC = 0.88",
+      supplier: "Taller Central de Ebanistería Vanden",
       colorCode: "Tinte orgánico nuez moscada / Cera vegetal carnauba",
     },
     hotspots: [
@@ -180,16 +179,16 @@ export const WALL_FINISHES: WallFinish[] = [
         id: "ng-1",
         x: 32,
         y: 28,
-        title: "Veta Continua Simétrica",
-        buyerNote: "El dibujo de la madera fluye de manera armónica en toda tu estancia.",
-        techNote: "Cotejo de veta en libro abierto (Bookmatch) con simetría radial 1:1.",
+        title: "Veta Continua Simétrica (Bookmatch)",
+        buyerNote: "El dibujo de la madera fluye de manera uniforme en todo el muro sin cortes bruscos.",
+        techNote: "Cotejo de veta en libro abierto (Bookmatch) con modulación radial a eje de 60 cm.",
       },
       {
         id: "ng-2",
         x: 60,
         y: 65,
-        title: "Fijación Invisible",
-        buyerNote: "Ni un solo clavo o tornillo a la vista; acabado de lujo puro.",
+        title: "Fijación Invisible sin Tornillos",
+        buyerNote: "Ni un solo tornillo a la vista; acabado de ebanistería pura.",
         techNote: "Herraje de clip en cola de milano de aluminio extruido oculto.",
       },
     ],
@@ -199,13 +198,13 @@ export const WALL_FINISHES: WallFinish[] = [
     name: "Estuco a la Cal Apagada Tradicional",
     subtitle: "Muros transpirables de acabado pergamino satinado",
     category: "Revoque Mineral Natural",
-    description: "Mortero de cal grasa apagada con polvo de mármol planchado a mano.",
-    buyerTitle: "Paredes que respiran y purifican el aire de tu recámara",
+    description: "Mortero de cal grasa envejecida con polvo de mármol planchado a mano.",
+    buyerTitle: "Paredes que purifican el ambiente y regulan la humedad",
     buyerDescription:
-      "Es una técnica artesanal ecológica libre de químicos plásticos. Regula de forma natural la humedad de tu departamento, previniendo hongos y malos olores. Al tacto se siente suave como piel de durazno.",
-    buyerBenefit: "Antialérgico y bactericida natural por su pH mineral.",
-    cleaningEase: "Antiestático: repele el polvo por naturaleza",
-    recommendedFor: "Recámaras, comedores y áreas de meditación",
+      "Técnica europea ecológica libre de químicos sintéticos. Mantiene el aire fresco y libre de olores de forma natural. Al tacto tiene un acabado suave como piel de durazno que difumina la luz con elegancia.",
+    buyerBenefit: "Antialérgico y bactericida natural por su pH mineral alcalino.",
+    cleaningEase: "Antiestático natural: repele el polvo por naturaleza",
+    recommendedFor: "Salas de firmas, recepciones boutique, suites privadas y comedores",
     colorTone: "#d8d3c5",
     textureImage:
       "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=1600&auto=format&fit=crop",
@@ -213,10 +212,10 @@ export const WALL_FINISHES: WallFinish[] = [
       "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1200&auto=format&fit=crop",
     technicalSpecs: {
       composition: "Cal grasa apagada 180 días + carbonato cálcico fino",
-      thickness: "4.0 mm en 3 capas progresivas",
+      thickness: "4.0 mm en 3 capas progresivas bruñidas",
       fireRating: "Euroclase A1 Incombustible",
       acousticCoeff: "Permeabilidad al vapor de agua µ = 10",
-      supplier: "Cooperativa Mineral Andaluza",
+      supplier: "Laboratorio Mineral Vanden",
       colorCode: "Blanco pergamino travertino",
     },
     hotspots: [
@@ -224,43 +223,43 @@ export const WALL_FINISHES: WallFinish[] = [
         id: "cl-1",
         x: 35,
         y: 45,
-        title: "Regulación de Humedad",
-        buyerNote: "Tu recámara se mantiene fresca en verano y tibia en invierno.",
-        techNote: "Estructura microporosa abierta para transpirabilidad biológica.",
+        title: "Regulación Natural de Temperatura",
+        buyerNote: "El espacio se mantiene fresco y agradable durante largas jornadas de trabajo.",
+        techNote: "Estructura microporosa abierta para transpirabilidad mineral pasiva.",
       },
       {
         id: "cl-2",
         x: 65,
         y: 40,
-        title: "Planchado a Mano",
-        buyerNote: "Suave brillo sedoso que difumina la luz del sol con elegancia.",
-        techNote: "Saponificación con jabón potásico y bruñido a fuego con cera.",
+        title: "Bruñido a Mano al Jabón",
+        buyerNote: "Luz suave sin reflejos molestos en pantallas y proyectores.",
+        techNote: "Saponificación con jabón potásico y bruñido a fuego con cera natural.",
       },
     ],
   },
   {
     id: "concreto",
     name: "Concreto Arquitectónico Pulido",
-    subtitle: "Placas murales sobrias de estética contemporánea",
+    subtitle: "Paneles murales sobrios de estética ejecutiva contemporánea",
     category: "Revestimiento Contemporáneo",
-    description: "Paneles murales aligerados con textura de hormigón arquitectónico suave.",
-    buyerTitle: "Estilo contemporáneo moderno que destaca tus cuadros",
+    description: "Paneles murales aligerados con textura de hormigón arquitectónico apomazado.",
+    buyerTitle: "Fondo contemporáneo sobrio que realza el mobiliario de autor",
     buyerDescription:
-      "Crea un fondo neutro y sofisticado tipo galería de arte. Es perfecto para salas modernas porque hace que los sofás de lino claro y los cuadros llamen la atención inmediatamente.",
-    buyerBenefit: "Material ultra resistente que no se raya con el uso diario.",
-    cleaningEase: "Se limpia pasando un trapo seco o ligeramente húmedo",
-    recommendedFor: "Salas de arte, muros de vestíbulo y estudios",
+      "Crea un fondo neutro y de gran presencia institucional. Es idóneo para sedes corporativas y oficinas modernas, haciendo que los escritorios de nogal y el arte contemporáneo destaquen con autoridad.",
+    buyerBenefit: "Material de extrema solidez: no se desgasta ni requiere retoques constantes.",
+    cleaningEase: "Paño seco o ligeramente humedecido",
+    recommendedFor: "Lobbies corporativos, pasillos principales y despachos modernos",
     colorTone: "#5a5b5d",
     textureImage:
       "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1600&auto=format&fit=crop",
     macroImage:
       "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?q=80&w=1200&auto=format&fit=crop",
     technicalSpecs: {
-      composition: "Mortero cementicio aligerado sobre panel de soporte",
-      thickness: "12 mm espesor total montado",
+      composition: "Mortero cementicio aligerado sobre panel de soporte acústico",
+      thickness: "14 mm espesor total montado",
       fireRating: "A1 Incombustible",
       acousticCoeff: "Densidad seca 1,200 kg/m³",
-      supplier: "Vanden Surfaces",
+      supplier: "División de Paneles Vanden",
       colorCode: "Gris basalto mineral neutro",
     },
     hotspots: [
@@ -268,9 +267,9 @@ export const WALL_FINISHES: WallFinish[] = [
         id: "cc-1",
         x: 40,
         y: 40,
-        title: "Perforación Decorativa",
-        buyerNote: "Toque icónico de arquitectura moderna de museos.",
-        techNote: "Moño decorativo modulado a retícula con tapón de enrase.",
+        title: "Perforación Decorativa Enrasada",
+        buyerNote: "Toque icónico de arquitectura moderna de museos y sedes financieras.",
+        techNote: "Moño decorativo modulado a retícula con tapón de enrase perfecto.",
       },
     ],
   },
@@ -278,131 +277,131 @@ export const WALL_FINISHES: WallFinish[] = [
 
 export const BEFORE_AFTER_SPACES: BeforeAfterSpace[] = [
   {
-    id: "sala-polanco",
-    title: "Sala de Estar Principal",
-    roomType: "Sala / Living Room",
-    location: "Polanco, CDMX",
-    scope: "Diseño Interior, Lambrín & Mobiliario a Medida",
+    id: "oficina-reforma",
+    title: "Sala de Consejo & Dirección",
+    roomType: "Sede Corporativa / Sala de Juntas",
+    location: "Paseo de la Reforma, CDMX",
+    scope: "Diseño Integral, Mesa de Consejo & Lambrín Acústico",
     duration: "10 semanas",
     beforeImage:
       "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1600&auto=format&fit=crop",
     afterImage:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop",
-    beforeLabel: "[ANTES: DEPARTAMENTO VACÍO & FRÍO]",
-    afterLabel: "[DESPUÉS: SALA CÁLIDA VANDEN]",
-    buyerHeading: "De un departamento frío y vacío a una sala acogedora lista para disfrutar",
-    techHeading: "Cotejo de estado previo sin amueblar vs. arquitectura interior y ebanistería",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1600&auto=format&fit=crop",
+    beforeLabel: "[ANTES: PISO DE OFICINA VACÍO & FRÍO]",
+    afterLabel: "[DESPUÉS: SALA DE CONSEJO VANDEN]",
+    buyerHeading: "De un piso de oficina frío y ruidoso a una sala de consejo que proyecta prestigio",
+    techHeading: "Acondicionamiento acústico integral NRC 0.88 y ebanistería fija en nogal americano",
     buyerSummary:
-      "Paredes blancas desnudas, piso frío y cables improvisados transformados en un refugio con madera de nogal, sofá curvo de lino marfil y chimenea integrada.",
+      "Paredes vacías con eco molesto y cables improvisados transformados en una sala de consejo con lambrín acústico de nogal, mesa monolítica en cuarcita para 14 personas y luz cálida 2700K antifatiga.",
     techSummary:
-      "Sustitución de envolvente por lambrín acústico de nogal, fosa perimetral de iluminación rasante 2700K y zonificación de mobiliario ergonómico.",
+      "Envolvente fonoabsorbente con subestructura desoldada, canalizaciones ocultas para videoconferencia 4K y control domótico de escenas lumínicas.",
     annotations: [
       {
-        id: "ann-1",
+        id: "ann-corp-1",
         x: 25,
         y: 40,
-        beforeText: "Pared blanca plana con eco",
-        afterText: "Lambrín continuo de nogal con repisas flotantes",
-        buyerBenefit: "Llena la habitación de calidez y absorbe el eco molesto.",
-        techSpec: "Tablero de nogal 22 mm con fijación oculta y membrana acústica NRC 0.85.",
+        beforeText: "Pared plana con eco y reverberación",
+        afterText: "Lambrín continuo de nogal con aislamiento acústico",
+        buyerBenefit: "Absorbe el eco: llamadas nítidas y confidencialidad en reuniones.",
+        techSpec: "Tablero acústico ranurado de nogal con lana mineral fonoabsorbente NRC 0.88.",
       },
       {
-        id: "ann-2",
+        id: "ann-corp-2",
         x: 75,
         y: 45,
-        beforeText: "Foco de techo que deslumbra",
-        afterText: "Luz indirecta oculta y lámpara de autor",
-        buyerBenefit: "Iluminación suave y descansada para las noches.",
-        techSpec: "Tira LED 2700K CRI>98 oculta en cajillo perimetral de plafón.",
+        beforeText: "Focos fríos de plafón que cansan la vista",
+        afterText: "Iluminación cálida indirecta y luminaria lineal de autor",
+        buyerBenefit: "Luz descansada para trabajar horas frente a pantallas sin fatiga visual.",
+        techSpec: "Luminaria LED lineal 2700K CRI>98 con difusor microprismático UGR<16.",
       },
       {
-        id: "ann-3",
+        id: "ann-corp-3",
         x: 50,
-        y: 82,
-        beforeText: "Piso desnudo y frío",
-        afterText: "Tapete de lana virgen y sofá curvo de lino",
-        buyerBenefit: "Comodidad total para descansar y recibir amigos.",
-        techSpec: "Tapicería en lino belga con tratamiento antimanchas y espuma de alta resiliencia.",
+        y: 80,
+        beforeText: "Piso desnudo con cables a la vista",
+        afterText: "Mesa monolítica con conexiones 100% ocultas",
+        buyerBenefit: "Mesa limpia: laptop y pantallas se conectan discretamente por debajo.",
+        techSpec: "Cubierta en cuarcita Taj Mahal con pasacables mecanizados y tótem de conectividad retráctil.",
       },
     ],
   },
   {
-    id: "cocina-comedor",
-    title: "Cocina Abierta & Comedor Social",
-    roomType: "Cocina & Comedor",
+    id: "despacho-lomas",
+    title: "Despacho Privado & Sala de Socios",
+    roomType: "Oficinas Boutique / Despacho",
     location: "Lomas de Chapultepec, CDMX",
-    scope: "Remodelación de Cocina, Isla de Cuarcita & Muebles",
+    scope: "Ebanistería a Medida, Librero al Techo & Piel",
     duration: "8 semanas",
     beforeImage:
       "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
     afterImage:
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1600&auto=format&fit=crop",
-    beforeLabel: "[ANTES: COCINA GENÉRICA DESORGANIZADA]",
-    afterLabel: "[DESPUÉS: COCINA DE INTERIORISTA CON ISLA]",
-    buyerHeading: "Convertir la cocina en el corazón social de tus reuniones",
-    techHeading: "Reconfiguración de cocina abierta con isla monolítica y frentes integrados",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1600&auto=format&fit=crop",
+    beforeLabel: "[ANTES: ESPACIO DESOLADO SIN IDENTIDAD]",
+    afterLabel: "[DESPUÉS: DESPACHO DE SOCIO VANDEN]",
+    buyerHeading: "Un despacho privado con carácter que inspira confianza en tus clientes",
+    techHeading: "Interiorismo ejecutivo con carpintería fija al milímetro y mamparas de vidrio acústico",
     buyerSummary:
-      "Muebles viejos y barra estrecha reemplazados por una isla monolítica de cuarcita y gabinetes en roble sin jaladeras donde todo queda oculto y en orden.",
+      "Habitación vacía convertida en un despacho de dirección con librero empotrado en nogal, escritorio escultórico suspendido y sillones de piel para firmas de contratos y acuerdos privados.",
     techSummary:
-      "Cubierta de cuarcita Taj Mahal apomazada, herrajes Blum con amortiguación y extracción total, e iluminación focal sobre plano de trabajo.",
+      "Mobiliario fijo autoportante con ensambles invisibles en cola de milano, cancelería con doble vidrio laminado acústico 6+6 y cerrojos magnéticos.",
     annotations: [
       {
-        id: "ann-coc-1",
+        id: "ann-des-1",
         x: 35,
         y: 42,
-        beforeText: "Muebles con cables y aparatos a la vista",
-        afterText: "Armarios empotrados a paño en roble",
-        buyerBenefit: "Todo se guarda detrás de puertas limpias; tu cocina se ve ordenada en un segundo.",
-        techSpec: "Puertas escamoteables a paño en chapa de roble ahumado con laca mate al agua.",
+        beforeText: "Pared desnuda sin almacenamiento",
+        afterText: "Librero continuo de ebanistería con luz rasante",
+        buyerBenefit: "Todo en orden: archivo confidencial oculto y libros a la vista con luz dorada.",
+        techSpec: "Librero estructural en madera noble con puertas push ocultas y estantes de 32 mm con alma de acero.",
       },
       {
-        id: "ann-coc-2",
+        id: "ann-des-2",
         x: 65,
         y: 65,
-        beforeText: "Barra angosta con bancos incómodos",
-        afterText: "Isla monolítica de cuarcita Taj Mahal",
-        buyerBenefit: "Piedra natural indestructible donde puedes cocinar y platicar a gusto.",
-        techSpec: "Cuarcita natural apomazada de 3 cm resistente a choque térmico y rayado.",
+        beforeText: "Escritorio genérico estrecho",
+        afterText: "Escritorio de dirección en nogal macizo y cuero",
+        buyerBenefit: "Superficie amplia y distinguida donde trabajar cómodamente.",
+        techSpec: "Cubierta con tapete embutido en piel curtida vegetal y cajones con extracción total amortiguada.",
       },
     ],
   },
   {
-    id: "recamara-principal",
-    title: "Recámara Principal / Master Suite",
-    roomType: "Dormitorio Principal",
-    location: "Bosques de las Lomas, CDMX",
-    scope: "Suite Serena, Cabecero Corrido & Textiles",
-    duration: "6 semanas",
+    id: "penthouse-polanco-living",
+    title: "Penthouse & Estancia Social",
+    roomType: "Penthouse Residencial / Lounge",
+    location: "Polanco, CDMX",
+    scope: "Remodelación Integral, Lambrín & Mobiliario a Medida",
+    duration: "12 semanas",
     beforeImage:
       "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1600&auto=format&fit=crop",
     afterImage:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
-    beforeLabel: "[ANTES: RECÁMARA VACÍA & SIN TEXTURA]",
-    afterLabel: "[DESPUÉS: SUITE DE DESCANSO VANDEN]",
-    buyerHeading: "Un santuario silencioso diseñado para tu descanso profundo",
-    techHeading: "Interiorismo de suite con cabecero acústico integrado y luminarias de lectura",
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop",
+    beforeLabel: "[ANTES: DEPARTAMENTO VACÍO & FRÍO]",
+    afterLabel: "[DESPUÉS: ESTANCIA CÁLIDA VANDEN]",
+    buyerHeading: "Un refugio residencial cálido donde desconectar con absoluta calma",
+    techHeading: "Arquitectura interior residencial con fosa perimetral de iluminación y sofás curvos de lino",
     buyerSummary:
-      "Habitación desolada con paredes desnudas transformada en una suite de descanso con cabecero corrido tapizado en lino, lámparas de lectura suaves y cortinas hasta el piso.",
+      "Paredes blancas desnudas y piso frío transformados en una estancia con revestimiento de nogal continuo, chimenea integrada y sofá curvo de lino marfil confeccionado en taller.",
     techSummary:
-      "Cabecero estructural tapizado en lino belga ignífugo, mesas de noche suspendidas con carga inductiva y cortinas motorizadas duales.",
+      "Plafón suspendido con fosa perimetral para tira LED 2700K regulable, pavimentos continuos sin juntas y tapicería antimanchas de alta resiliencia.",
     annotations: [
       {
-        id: "ann-rec-1",
+        id: "ann-res-1",
         x: 40,
         y: 45,
-        beforeText: "Pared fría sin respaldo",
-        afterText: "Cabecero corrido de pared a pared",
-        buyerBenefit: "Respaldo suave y ergonómico para leer en la cama con total comodidad.",
-        techSpec: "Estructura de madera acolchada con espuma de alta densidad y tapicería desenfundable.",
+        beforeText: "Muro plano con cables",
+        afterText: "Lambrín continuo con chimenea integrada",
+        buyerBenefit: "Calidez táctil incomparable y pantalla de televisión sin cables a la vista.",
+        techSpec: "Panelado de madera noble con cámara de ventilación oculta y quemador de bioetanol enrasado.",
       },
       {
-        id: "ann-rec-2",
+        id: "ann-res-2",
         x: 75,
         y: 55,
-        beforeText: "Entrada de luz que despierta antes de tiempo",
-        afterText: "Cortinas de lino con riel oculto",
-        buyerBenefit: "Descansas sin que el sol te moleste por las mañanas.",
-        techSpec: "Cortina doble: visillo traslúcido de lino 100% + forro oscurecedor blackout.",
+        beforeText: "Piso desnudo y frío",
+        afterText: "Sofá curvo en lino y tapete de lana virgen",
+        buyerBenefit: "Comodidad total para recibir visitas o relajarse en familia.",
+        techSpec: "Estructura de madera estufada con espumas de densidad 35 kg/m³ y plumón de oca.",
       },
     ],
   },
@@ -410,14 +409,54 @@ export const BEFORE_AFTER_SPACES: BeforeAfterSpace[] = [
 
 export const DECOR_OBJECTS: DecorObject[] = [
   {
-    id: "obj-lamp",
-    name: "Lámpara de Pie en Latón",
+    id: "obj-desk",
+    name: "Escritorio Ejecutivo en Nogal",
+    category: "Oficinas",
+    dimensions: "220 x 95 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 190,
+    description: "Escritorio monolítico de dirección con pasacables oculto y detalles en latón.",
+  },
+  {
+    id: "obj-office-chair",
+    name: "Silla de Dirección en Piel & Nogal",
+    category: "Oficinas",
+    dimensions: "68 x 68 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1580481077198-c847ad43617f?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 140,
+    description: "Silla ergonómica de autor tapizada en piel anilina con base giratoria silenciosa.",
+  },
+  {
+    id: "obj-conf-table",
+    name: "Mesa de Juntas en Cuarcita",
+    category: "Oficinas",
+    dimensions: "340 x 120 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 210,
+    description: "Mesa monolítica de reunión con cubierta de piedra natural y estructura fonoabsorbente.",
+  },
+  {
+    id: "obj-acoustic-screen",
+    name: "Mampara Acústica en Lino",
+    category: "Acústica",
+    dimensions: "160 x 120 cm",
+    imageUrl:
+      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=600&auto=format&fit=crop",
+    defaultWidth: 160,
+    description: "Panel divisor acústico fonoabsorbente que silencia conversaciones y eco.",
+  },
+  {
+    id: "obj-linear-light",
+    name: "Luminaria Lineal Suspendida",
     category: "Iluminación",
-    dimensions: "155 cm de altura",
+    dimensions: "180 cm de largo",
     imageUrl:
       "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?q=80&w=600&auto=format&fit=crop",
-    defaultWidth: 150,
-    description: "Luminaria escultural con pantalla cónica de luz cálida difusa.",
+    defaultWidth: 170,
+    description: "Lámpara de suspensión en latón cepillado con luz LED cálida antideslumbrante 2700K.",
   },
   {
     id: "obj-armchair",
@@ -426,91 +465,145 @@ export const DECOR_OBJECTS: DecorObject[] = [
     dimensions: "85 x 85 cm",
     imageUrl:
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=600&auto=format&fit=crop",
-    defaultWidth: 180,
-    description: "Sillón curvo tapizado en lino belga con estructura de madera.",
-  },
-  {
-    id: "obj-art",
-    name: "Cuadro Minimalista Texturizado",
-    category: "Arte",
-    dimensions: "120 x 90 cm",
-    imageUrl:
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=600&auto=format&fit=crop",
-    defaultWidth: 170,
-    description: "Pintura al óleo sobre lino con relieves minerales en blanco roto.",
-  },
-  {
-    id: "obj-mirror",
-    name: "Espejo Orgánico de Pared",
-    category: "Espejos",
-    dimensions: "110 x 70 cm",
-    imageUrl:
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=600&auto=format&fit=crop",
-    defaultWidth: 140,
-    description: "Espejo biselado de contorno fluido con marco enlatonado sutil.",
+    defaultWidth: 160,
+    description: "Sillón curvo tapizado en lino belga con estructura de madera noble para sala de espera o lounge.",
   },
   {
     id: "obj-shelf",
-    name: "Repisa Flotante de Nogal",
+    name: "Librero Flotante de Nogal",
     category: "Ebanistería",
-    dimensions: "160 x 22 cm",
+    dimensions: "180 x 25 cm",
     imageUrl:
       "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=600&auto=format&fit=crop",
-    defaultWidth: 200,
-    description: "Repisa de madera maciza para colocar libros de arte y vasijas.",
+    defaultWidth: 190,
+    description: "Repisa de madera maciza para colocar reconocimientos, arte o libros de consulta.",
   },
   {
     id: "obj-plant",
     name: "Ficus en Maceta Cerámica",
-    category: "Plantas",
-    dimensions: "85 cm de altura",
+    category: "Vegetación",
+    dimensions: "90 cm de altura",
     imageUrl:
       "https://images.unsplash.com/photo-1485955900006-10f4d324d411?q=80&w=600&auto=format&fit=crop",
     defaultWidth: 130,
-    description: "Vegetación interior en vasija artesanal de barro negro esmaltado.",
+    description: "Vegetación de interior en vasija artesanal de barro negro esmaltado.",
   },
 ];
 
 export const PRESET_ROOMS = [
   {
-    id: "living-empty",
-    name: "Sala Vacía con Luz Natural",
+    id: "office-empty",
+    name: "Oficina Ejecutiva / Espacio Vacío",
     image:
       "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1600&auto=format&fit=crop",
   },
   {
-    id: "bedroom-empty",
-    name: "Recámara sin Muebles",
-    image:
-      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1600&auto=format&fit=crop",
-  },
-  {
-    id: "dining-empty",
-    name: "Comedor / Estancia Abierta",
+    id: "boardroom-empty",
+    name: "Sala de Juntas con Gran Ventanal",
     image:
       "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
   },
+  {
+    id: "lounge-empty",
+    name: "Estancia / Área Social Amplia",
+    image:
+      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1600&auto=format&fit=crop",
+  },
 ];
 
-// INTERIOR DESIGN PORTFOLIO WITH MOODBOARDS (NO CIVIL BLUEPRINTS!)
+// INTERIOR DESIGN PORTFOLIO WITH MULTI-IMAGE CAROUSELS & CORPORATE + RESIDENTIAL SPACES
 export const INTERIOR_PROJECTS: InteriorProject[] = [
   {
+    id: "sede-corporativa-reforma",
+    title: "Sede Corporativa Reforma",
+    subtitle: "Oficinas de dirección, salas de consejo en nogal y acústica fonoabsorbente",
+    typology: "Oficinas Corporativas",
+    location: "Paseo de la Reforma, CDMX",
+    area: "850 m²",
+    duration: "14 semanas",
+    leadDesigner: "Mateo Vanden • Director de Proyecto",
+    images: [
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1600&auto=format&fit=crop",
+    ],
+    buyerStory:
+      "El cliente requería una sede directiva que proyectara máxima autoridad y sofisticación sin sentirse fría. Diseñamos toda la envolvente en lambrín acústico de nogal americano, mesas de consejo monolíticas en cuarcita y salas privadas que garantizan total confidencialidad en llamadas y negociaciones de alto nivel.",
+    techOverview:
+      "Proyecto ejecutivo de arquitectura interior corporativa. Aislamiento fónico STC 54 en mamparas dobles, escenas lumínicas regulables a 2700K mediante protocolo DALI y modulación de carpintería fija a eje de 60 cm.",
+    colorPalette: [
+      { name: "Nogal Americano", hex: "#3b281b" },
+      { name: "Cuarcita Taj Mahal", hex: "#dfcaa8" },
+      { name: "Lino Acústico", hex: "#e8e4dc" },
+      { name: "Latón Envejecido", hex: "#9d7e53" },
+    ],
+    materialsUsed: [
+      "Madera de nogal negro americano estufada",
+      "Cuarcita natural Taj Mahal apomazada",
+      "Textiles acústicos fonoabsorbentes en lino belga",
+      "Herrajes ocultos y cerrojos magnéticos silenciosos",
+    ],
+    keyFurniturePieces: [
+      { piece: "Mesa de Consejo Monolítica", material: "Cuarcita Taj Mahal + Nogal", dimension: "5.40 x 1.40 m" },
+      { piece: "Librero Integral de Dirección", material: "Nogal macizo con iluminación rasante", dimension: "6.20 m lineal" },
+      { piece: "Sillas Ejecutivas de Socios", material: "Piel anilina coñac + latón cepillado", dimension: "14 unidades" },
+    ],
+  },
+  {
+    id: "despacho-juridico-lomas",
+    title: "Despacho Jurídico & Family Office",
+    subtitle: "Biblioteca de socios, despachos de autor y área de firmas privada",
+    typology: "Despacho Boutique",
+    location: "Lomas de Chapultepec, CDMX",
+    area: "520 m²",
+    duration: "12 semanas",
+    leadDesigner: "Elena Rostand • Interiorista Senior",
+    images: [
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1600&auto=format&fit=crop",
+    ],
+    buyerStory:
+      "Diseñado para una firma de socios que busca transmitir solidez, discreción y calidez a sus clientes. Desarrollamos bibliotecas empotradas de nogal de piso a techo con iluminación oculta, canceles de vidrio acanalado y un lounge privado para firmas de escrituras y contratos.",
+    techOverview:
+      "Acondicionamiento fónico de despachos de socios con paneles ranurados fonoabsorbentes NRC 0.85, clima silencioso por conductos lineales de baja velocidad y domótica KNX.",
+    colorPalette: [
+      { name: "Roble Ahumado", hex: "#4a3c31" },
+      { name: "Cuero Coñac", hex: "#7a482b" },
+      { name: "Mármol Travertino", hex: "#e8e4dc" },
+      { name: "Bronce Satinado", hex: "#8c6d48" },
+    ],
+    materialsUsed: [
+      "Roble ahumado y nogal al hilo",
+      "Mármol travertino fiorito apomazado",
+      "Vidrio acanalado fluted para privacidad visual",
+      "Tapetes de lana virgen de pelo corto",
+    ],
+    keyFurniturePieces: [
+      { piece: "Escritorio Escultórico de Socio", material: "Nogal macizo + piel vegetal", dimension: "2.60 x 1.05 m" },
+      { piece: "Biblioteca de Consulta al Techo", material: "Madera noble con luz LED continua", dimension: "7.80 m muro" },
+      { piece: "Bar Ejecutivo Oculto", material: "Frentes escamoteables en roble", dimension: "1.80 x 0.60 m" },
+    ],
+  },
+  {
     id: "penthouse-polanco",
-    title: "Penthouse Polanco",
-    subtitle: "Interiorismo sereno, ebanistería en nogal y lino marfil",
+    title: "Penthouse & Atelier Polanco",
+    subtitle: "Interiorismo residencial sereno, ebanistería en nogal y lino marfil",
     typology: "Penthouse Residencial",
     location: "Campos Elíseos, Polanco, CDMX",
     area: "420 m²",
     duration: "14 semanas",
     leadDesigner: "Mateo Vanden • Director Creativo",
-    heroImage:
+    images: [
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1600&auto=format&fit=crop",
-    galleryImages: [
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1600&auto=format&fit=crop",
     ],
     buyerStory:
-      "Los propietarios querían un refugio donde desconectar del ritmo de la ciudad. Diseñamos toda la carpintería en madera de nogal americano continuo, eliminamos los zoclos para una sensación limpia y creamos un sofá curvo a medida que abraza la chimenea.",
+      "Los propietarios querían un refugio donde desconectar del ritmo de la ciudad. Diseñamos toda la carpintería en madera de nogal continuo, eliminamos los zoclos para una sensación limpia y creamos un sofá curvo a medida que abraza la chimenea.",
     techOverview:
       "Proyecto ejecutivo de interiorismo con modulación continua a eje de 60 cm. Fosas perimetrales con iluminación LED DALI regulable y puertas pivotantes con bisagras ocultas FritsJurgens.",
     colorPalette: [
@@ -532,90 +625,53 @@ export const INTERIOR_PROJECTS: InteriorProject[] = [
     ],
   },
   {
-    id: "residencia-pedregal",
-    title: "Residencia Pedregal",
-    subtitle: "Interiorismo mineral, arte contemporáneo y chimenea de travertino",
-    typology: "Residencia Unifamiliar",
-    location: "Jardines del Pedregal, CDMX",
-    area: "650 m²",
-    duration: "18 semanas",
+    id: "sede-financiera-bosques",
+    title: "Sede Financiera Bosques",
+    subtitle: "Sala de firmas, área ejecutiva de trading y sala de conferencias",
+    typology: "Oficinas Corporativas",
+    location: "Bosques de las Lomas, CDMX",
+    area: "680 m²",
+    duration: "16 semanas",
     leadDesigner: "Mateo Vanden & Sofía Carrillo",
-    heroImage:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
-    galleryImages: [
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1200&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop",
+    images: [
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1600&auto=format&fit=crop",
     ],
     buyerStory:
-      "Un interiorismo diseñado para una familia que ama el arte. Se crearon muros iluminados con reflectores de ángulo suave para resaltar las pinturas, muebles bajos que no compiten con las vistas y un comedor para 12 personas con sillas de diseño escandinavo.",
+      "Transformación de una planta corporativa en un entorno donde los clientes corporativos perciben serenidad y discreción. Diseñamos muros con estuco a la cal que purifican el aire, una mesa de juntas para 18 directores con tecnología integrada y cabinas individuales para llamadas confidenciales.",
     techOverview:
-      "Adecuación de envolvente interior con paneles acústicos disimulados en carpintería fija. Control domótico KNX de escenas lumínicas circadianas.",
+      "Integración de pantallas retráctiles motorizadas en cubierta de mesa, fonoabsorción certificada clase A y cableado estructurado Cat 6A oculto en piso técnico de madera de ingeniería.",
     colorPalette: [
       { name: "Piedra Caliza", hex: "#e8e4dc" },
-      { name: "Roble Ahumado", hex: "#4a3c31" },
+      { name: "Nogal Negro", hex: "#3b281b" },
       { name: "Gris Basalto", hex: "#5a5b5d" },
-      { name: "Cuero Coñac", hex: "#7a482b" },
-    ],
-    materialsUsed: [
-      "Mármol travertino fiorito apomazado",
-      "Panelados de roble natural mate",
-      "Lana virgen en tapetes tejidos a mano",
-      "Vidrio fluted en canceles divisorios",
-    ],
-    keyFurniturePieces: [
-      { piece: "Mesa de Comedor Monolítica", material: "Roble macizo acabado al aceite", dimension: "3.40 x 1.15 m" },
-      { piece: "Aparador Bajo Suspendido", material: "Nogal con herrajes ocultos push", dimension: "2.80 m" },
-      { piece: "Sillones Lounge Giratorios", material: "Cuero anilina curtido vegetal", dimension: "85 x 85 cm" },
-    ],
-  },
-  {
-    id: "villa-lomas",
-    title: "Villa Lomas",
-    subtitle: "Cocina abierta de autor, suite principal y calidez táctil",
-    typology: "Residencia Contemporánea",
-    location: "Lomas de Chapultepec, CDMX",
-    area: "520 m²",
-    duration: "16 semanas",
-    leadDesigner: "Elena Rostand • Interiorista",
-    heroImage:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1600&auto=format&fit=crop",
-    galleryImages: [
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1200&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1549488344-cbb6c34cf08b?q=80&w=1200&auto=format&fit=crop",
-    ],
-    buyerStory:
-      "Remodelamos la cocina y el área social para que los anfitriones pudieran cocinar mientras conviven con sus invitados. La isla de cuarcita es el punto de encuentro natural, combinada con lámparas colgantes de latón que dan una luz dorada y acogedora.",
-    techOverview:
-      "Diseño de cocina a medida con electrodomésticos empotrados a paño de la marca Gaggenau. Isla autoportante con cajones motorizados y campana de extracción de superficie oculta.",
-    colorPalette: [
-      { name: "Cuarcita Taj Mahal", hex: "#dfcaa8" },
-      { name: "Roble Blanqueado", hex: "#c2b49d" },
-      { name: "Yeso Crudo", hex: "#f4f3ef" },
       { name: "Latón Cepillado", hex: "#c5a880" },
     ],
     materialsUsed: [
-      "Cuarcita natural Taj Mahal",
-      "Madera de encino al hilo",
-      "Pinturas minerales ecológicas",
-      "Textiles de lino belga en cortinas",
+      "Piedra caliza natural apomazada",
+      "Madera de nogal negro estufada",
+      "Revestimiento acústico fonoabsorbente",
+      "Cancel cancelería de aluminio anodizado mate",
     ],
     keyFurniturePieces: [
-      { piece: "Isla de Cocina con Barra", material: "Cuarcita Taj Mahal + Roble", dimension: "3.60 x 1.20 m" },
-      { piece: "Lámpara Colgante Escultórica", material: "Tubo de latón cepillado artesanal", dimension: "2.10 m largo" },
-      { piece: "Bancos de Barra Tapizados", material: "Estructura de madera + lino antimanchas", dimension: "4 unidades" },
+      { piece: "Mesa de Juntas para 18 Personas", material: "Nogal macizo + Piedra Caliza", dimension: "6.20 x 1.50 m" },
+      { piece: "Cabinas Acústicas Individuales", material: "Lino fonoabsorbente + vidrio 6+6", dimension: "3 unidades" },
+      { piece: "Muro de Recepción Escultórico", material: "Estuco a la cal bruñido a mano", dimension: "5.50 m muro" },
     ],
   },
 ];
 
-// THE 5-STEP INTERIOR DESIGN & STAGING PROCESS
+// THE 5-STEP INTERIOR DESIGN & STAGING PROCESS (FOR OFFICES & RESIDENCES)
 export const DESIGN_STEPS: DesignStep[] = [
   {
     stepNumber: "01",
     title: "Entrevista & Concepto 3D",
     timeframe: "Semanas 1 - 2",
-    buyerHeading: "Nos conocemos y diseñamos el concepto de tu hogar",
+    buyerHeading: "Nos conocemos y diseñamos el concepto de tu espacio",
     buyerDescription:
-      "Visitamos tu departamento, tomamos medidas exactas y platicamos sobre cómo te gusta vivir, qué muebles necesitas y qué colores te hacen sentir en calma. Te presentamos un proyecto 3D hiperrealista para que veas el resultado antes de comenzar.",
+      "Visitamos tu oficina o departamento, tomamos medidas tridimensionales y definimos la distribución ideal de tus estaciones de trabajo, salas de juntas o estancias privadas. Te presentamos un modelo 3D hiperrealista para que veas el resultado exacto antes de comenzar.",
     techHeading: "Levantamiento láser 3D, zonificación y propuesta conceptual",
     techDescription:
       "Levantamiento tridimensional milimétrico, planos de distribución de mobiliario y luminotecnia con escenas circadianas.",
@@ -633,7 +689,7 @@ export const DESIGN_STEPS: DesignStep[] = [
     timeframe: "Semana 3",
     buyerHeading: "Tocas las maderas, telas y piedras en persona",
     buyerDescription:
-      "No escogemos nada de catálogo por internet. Traemos a tu espacio o a nuestro showroom muestras reales de madera de nogal con su veta viva, telas de lino y muestras de microcemento aplicado para que sientas la textura con tus propias manos.",
+      "No escogemos nada de catálogo por internet. Llevamos a tu espacio o a nuestra sala de muestras piezas reales de madera de nogal con su veta viva, telas de lino de alto rendimiento, pieles y muestras de microcemento aplicado para que sientas la textura con tus propias manos.",
     techHeading: "Curaduría sensorial y aprobación de fichas técnicas",
     techDescription:
       "Cotejo de tintes al aceite vegetal, selección de partidas textiles y aprobación de prototipos de ensambles a inglete.",
@@ -647,14 +703,14 @@ export const DESIGN_STEPS: DesignStep[] = [
   },
   {
     stepNumber: "03",
-    title: "Fabricación a Medida en Taller",
+    title: "Fabricación a Medida en Taller Propio",
     timeframe: "Semanas 4 - 8",
-    buyerHeading: "Nuestros ebanistas fabrican tus muebles a medida",
+    buyerHeading: "Fabricamos tus muebles a medida en nuestro taller",
     buyerDescription:
-      "Mientras tú sigues con tu vida diaria sin ruidos en tu casa, en nuestro propio taller de ebanistería fabricamos tus libreros, clósets, lambrines y mesas a la medida exacta de tu departamento. Cero polvo en tu hogar durante esta etapa.",
-    techHeading: "Mecanizado CNC, curvado de maderas y confección artesanal",
+      "Mientras tú sigues con tus actividades diarias sin ruidos ni interrupciones en tu espacio, en nuestro taller propio de ebanistería fabricamos tus mesas de consejo, libreros, lambrines y escritorios a la medida exacta. Cero polvo durante esta etapa.",
+    techHeading: "Mecanizado CNC, curvado de maderas y confección en taller",
     techDescription:
-      "Fabricación de mobiliario fijo en maderas estufadas (<8% humedad) y tapicería con espumas de alta densidad y plumón.",
+      "Fabricación de mobiliario fijo en maderas estufadas (<8% humedad) y tapicería con espumas de alta densidad y pieles seleccionadas.",
     image:
       "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?q=80&w=1200&auto=format&fit=crop",
     deliverables: [
@@ -669,14 +725,14 @@ export const DESIGN_STEPS: DesignStep[] = [
     timeframe: "Semanas 9 - 11",
     buyerHeading: "Llegamos con todo listo: instalación rápida y sin polvo",
     buyerDescription:
-      "Como todo viene fabricado y medido desde el taller, la instalación en tu departamento es limpia y veloz. Aplicamos los acabados murales, colocamos la iluminación cálida indirecta y montamos los muebles con guantes y protección total de tus pisos.",
+      "Como todo viene fabricado y medido desde el taller, la instalación in-situ es veloz y ordenada. Aplicamos los acabados murales, conectamos la iluminación indirecta antideslumbrante y montamos los muebles con guantes y protección total de tus pisos.",
     techHeading: "Montaje en seco in-situ y puesta a punto eléctrica",
     techDescription:
       "Fijación de panelados con clips ocultos, regulación de bisagras hidráulicas y conexión de luminarias cálidas a 2700K.",
     image:
       "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?q=80&w=1200&auto=format&fit=crop",
     deliverables: [
-      "Instalación de lambrines y armarios empotrados",
+      "Instalación de lambrines y mobiliario empotrado",
       "Paredes terminadas en microcemento o estuco",
       "Luces indirectas regulables funcionando al 100%",
     ],
@@ -685,14 +741,14 @@ export const DESIGN_STEPS: DesignStep[] = [
     stepNumber: "05",
     title: "Estilismo Final & Entrega Llave en Mano",
     timeframe: "Semana 12",
-    buyerHeading: "Tu departamento limpio, amueblado y listo para disfrutar",
+    buyerHeading: "Tu espacio limpio, equipado y listo para operar o disfrutar",
     buyerDescription:
-      "Colocamos los sofás, tapetes, cortinas de lino, cuadros de arte y plantas. Realizamos una limpieza profunda y te entregamos tu departamento aromatizado, con la luz tenue encendida y listo para que lo disfrutes desde el primer minuto.",
+      "Colocamos las sillas de dirección o sofás, tapetes, cortinas, cuadros de arte y plantas. Realizamos una limpieza profunda y te entregamos tu oficina o departamento listo para recibir a tus clientes o a tu familia desde el primer minuto.",
     techHeading: "Auditoría de 120 puntos de calidad y entrega formal",
     techDescription:
-      "Calibración de luxes con luxómetro digital, vaporizado de textiles de lino y entrega de póliza de garantía por 5 años.",
+      "Calibración de luxes con luxómetro digital, vaporizado de textiles y entrega de póliza de garantía por 5 años.",
     image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop",
     deliverables: [
       "Espacio 100% amueblado, limpio y decorado",
       "Manual de mantenimiento de maderas y telas",
@@ -704,43 +760,43 @@ export const DESIGN_STEPS: DesignStep[] = [
 export const CRAFTS_MATRIX: CraftProfile[] = [
   {
     title: "Ebanista Proyectista de Taller",
-    trade: "Carpintería arquitectónica y mobiliario a medida",
-    buyerRole: "Fabrica tus armarios, libreros y lambrines a la medida exacta sin tornillos visibles.",
+    trade: "Carpintería arquitectónica y mobiliario ejecutivo a medida",
+    buyerRole: "Fabrica tus mesas de consejo, libreros y lambrines a la medida exacta sin tornillos visibles.",
     techRole: "Mecanizado de ingletes 45°, encastres en cola de milano y aplicación de ceras vegetales mate.",
-    guild: "Atelier de Ebanistería Vanden",
+    teamDivision: "Taller Central de Ebanistería Vanden",
     experience: "Más de 18 años de oficio",
   },
   {
-    title: "Maestro Estucador de Minerales",
+    title: "Especialista en Revestimientos Minerales",
     trade: "Microcemento continuo y estucos a la cal",
-    buyerRole: "Aplica las paredes suaves sin divisiones que hacen que tu departamento se vea amplio y limpio.",
+    buyerRole: "Aplica las paredes suaves sin divisiones que hacen que tu oficina o departamento se vea amplio y limpio.",
     techRole: "Tendido manual en 4 manos cruzadas de 0.8 mm y sellado con poliuretano bicomponente.",
-    guild: "Gremio de Artesanos del Mortero",
+    teamDivision: "Equipo de Superficies Minerales Vanden",
     experience: "Más de 15 años de oficio",
   },
   {
-    title: "Diseñador de Iluminación Escenográfica",
-    trade: "Luminotecnia cálida y confort visual",
-    buyerRole: "Asegura que tu departamento tenga una luz cálida y relajante por las noches sin focos molestos.",
+    title: "Especialista en Luminotecnia & Escenas Lumínicas",
+    trade: "Iluminación cálida y confort visual antifatiga",
+    buyerRole: "Asegura que tu espacio tenga una luz relajante sin focos molestos ni reflejos en pantallas.",
     techRole: "Cálculo de niveles de lux, índice de reproducción cromática (CRI>98) y temperatura 2700K.",
-    guild: "Consultoría Luminotécnica Vanden",
+    teamDivision: "División Luminotécnica Vanden",
     experience: "Especialista certificado DALI",
   },
   {
-    title: "Tapicero Artesanal & Confección Textil",
-    trade: "Sofás a medida, cortinas de lino natural y tapicería",
-    buyerRole: "Confecciona sofás increíblemente cómodos y cortinas que caen con elegancia hasta el piso.",
+    title: "Master en Tapicería Ejecutiva & Confección",
+    trade: "Sillería de dirección, salas lounge y cortinas de lino",
+    buyerRole: "Confecciona sofás y sillas increíblemente cómodas para largas reuniones y jornadas ejecutivas.",
     techRole: "Estructuras de pino estufado, espumas de 35 kg/m³ con plumón de oca y costura al hilo.",
-    guild: "Taller Textil Vanden",
+    teamDivision: "Taller Textil y Tapicería Vanden",
     experience: "Más de 20 años de experiencia",
   },
 ];
 
 export const STUDIO_METRICS = {
   sqmDelivered: "14,200 m²",
-  sqmLabel: "Espacios de interiorismo transformados",
+  sqmLabel: "Oficinas y residencias de alta gama transformadas",
   supervisionHours: "100%",
-  supervisionLabel: "Diseño, fabricación y montaje llave en mano",
+  supervisionLabel: "Diseño, fabricación propia y montaje llave en mano",
   onTimeRate: "99.1%",
   onTimeLabel: "Proyectos entregados en tiempo pactado",
   warrantyYears: "5 años",
@@ -750,22 +806,22 @@ export const STUDIO_METRICS = {
 export const FAQ_ITEMS = [
   {
     q: "¿Qué incluye el servicio de interiorismo integral llave en mano de Atelier Vanden?",
-    a: "Nos encargamos de absolutamente todo: desde el concepto de diseño y planos 3D, hasta la fabricación de muebles a medida en nuestro taller de ebanistería, aplicación de acabados en muros, plafones con luz indirecta, cortinas, selección de tapetes, luminarias de autor y colocación final de cuadros.",
+    a: "Nos encargamos de absolutamente todo: desde el concepto de diseño y planos 3D, hasta la fabricación de mesas de consejo, escritorios o muebles residenciales en nuestro taller de ebanistería, aplicación de acabados en muros, plafones con luz indirecta, cortinas, selección de tapetes, luminarias de autor y colocación final de cuadros.",
   },
   {
     q: "¿Tengo que lidiar con albañiles, carpinteros o compras de materiales?",
-    a: "No, para nada. Tienes un solo Director de Proyecto asignado que coordina a nuestro propio equipo de carpinteros, instaladores y proveedores. Tú no recibes llamadas de obra ni compras nada por tu cuenta; nosotros te entregamos el departamento limpio y listo para habitar.",
+    a: "No, para nada. Tienes un solo Director de Proyecto asignado que coordina a nuestro propio equipo de ebanistas, instaladores y proveedores. Tú no recibes llamadas de obra ni compras nada por tu cuenta; nosotros te entregamos tu oficina o departamento limpio y listo para operar o habitar.",
   },
   {
     q: "¿Cómo garantizan que los muebles y acabados se verán como en el diseño?",
-    a: "Antes de fabricar, te presentamos muestras reales en físico: madera de nogal con su veta real, muestras de microcemento aplicado y telas de lino para que las toques y sientas la textura. Además, nuestros muebles se fabrican en nuestro propio taller, por lo que controlamos cada milímetro.",
+    a: "Antes de fabricar, te presentamos muestras reales en físico: madera de nogal con su veta viva, muestras de microcemento aplicado y telas o pieles para que las toques y sientas la textura. Además, nuestros muebles se fabrican en nuestro propio taller, por lo que controlamos cada milímetro.",
   },
   {
-    q: "¿Puedo conservar algunos muebles u obras de arte que ya tengo?",
-    a: "Por supuesto. En la sesión inicial medimos y fotografiamos las piezas de valor sentimental o artístico que deseas conservar y las integramos armoniosamente en la nueva propuesta de interiorismo.",
+    q: "¿Diseñan tanto oficinas corporativas como residencias particulares?",
+    a: "Sí. Nuestra principal especialidad son sedes corporativas, salas de consejo y despachos de dirección donde se requiere máxima discreción, confort acústico e impacto de marca. Asimismo, aplicamos los mismos estándares de alta ebanistería en penthouses y residencias de lujo.",
   },
   {
-    q: "¿Cuánto tiempo suele tomar la transformación de un departamento?",
-    a: "Un proyecto residencial completo suele requerir de 8 a 12 semanas en total: 3 semanas de diseño y selección de materiales, y de 5 a 8 semanas de fabricación en taller y montaje limpio en el inmueble.",
+    q: "¿Cuánto tiempo suele tomar la transformación de un espacio?",
+    a: "Un proyecto corporativo o residencial completo suele requerir de 8 a 14 semanas en total: 3 semanas de diseño y selección de materiales, y de 5 a 9 semanas de fabricación en taller y montaje limpio en el inmueble.",
   },
 ];

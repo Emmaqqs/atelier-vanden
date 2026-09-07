@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { X, Download, Palette, Sofa, Sparkles, Layers, Check, Camera } from "lucide-react";
+import { X, Download, Palette, Sofa, Sparkles, Layers, Check, Camera, ChevronLeft, ChevronRight } from "lucide-react";
 import { InteriorProject } from "@/data/studioData";
 import { tactileAudio } from "@/utils/audio";
 import { useViewMode } from "@/context/ViewModeContext";
@@ -15,12 +15,22 @@ interface InteriorProjectModalProps {
 export function InteriorProjectModal({ project, onClose }: InteriorProjectModalProps) {
   const { mode } = useViewMode();
   const [activeTab, setActiveTab] = useState<"moodboard" | "galeria" | "muebles">("moodboard");
-  const [activeGalleryPhoto, setActiveGalleryPhoto] = useState<string | null>(null);
+  const [activeGalleryPhotoIdx, setActiveGalleryPhotoIdx] = useState<number>(0);
 
   if (!project) return null;
 
-  const currentPhoto = activeGalleryPhoto || project.heroImage;
-  const allPhotos = [project.heroImage, ...project.galleryImages];
+  const currentPhoto = project.images[activeGalleryPhotoIdx] || project.images[0];
+  const allPhotos = project.images;
+
+  const handleNextPhoto = () => {
+    tactileAudio.playClick(1700);
+    setActiveGalleryPhotoIdx((prev) => (prev + 1) % allPhotos.length);
+  };
+
+  const handlePrevPhoto = () => {
+    tactileAudio.playClick(1700);
+    setActiveGalleryPhotoIdx((prev) => (prev - 1 + allPhotos.length) % allPhotos.length);
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 select-none animate-fadeIn">
@@ -70,7 +80,7 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
                     : "text-white/70 hover:text-white"
                 }`}
               >
-                Muebles a Medida
+                Mobiliario de Autor
               </button>
               <button
                 onClick={() => {
@@ -83,7 +93,7 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
                     : "text-white/70 hover:text-white"
                 }`}
               >
-                Fotografía
+                Fotografía ({allPhotos.length})
               </button>
             </div>
 
@@ -202,7 +212,7 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
                 {/* Hero Photo Preview in Moodboard */}
                 <div className="relative h-60 w-full border border-white/10 overflow-hidden shadow-lg">
                   <Image
-                    src={project.heroImage}
+                    src={project.images[0]}
                     alt={project.title}
                     fill
                     className="object-cover object-center"
@@ -221,13 +231,13 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
             <div className="space-y-6">
               <div className="border-b border-white/10 pb-4">
                 <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-widest block mb-1">
-                  Ebanistería y Piezas Especiales
+                  Ebanistería y Piezas Especiales de Taller
                 </span>
                 <h4 className="font-editorial text-2xl text-white font-normal">
-                  Mobiliario a Medida Diseñado para {project.title}
+                  Mobiliario a Medida Fabricado para {project.title}
                 </h4>
                 <p className="text-xs text-white/60 font-sans mt-1">
-                  Cada pieza fue fabricada en nuestro taller propio de ebanistería con maderas nobles seleccionadas al hilo.
+                  Cada pieza fue fabricada en nuestro taller propio con maderas nobles seleccionadas y herrajes invisibles.
                 </p>
               </div>
 
@@ -262,14 +272,35 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
           {/* TAB 3: HIGH-RES PHOTO GALLERY */}
           {activeTab === "galeria" && (
             <div className="space-y-6">
-              {/* Main Photo Display */}
-              <div className="relative h-[380px] sm:h-[480px] w-full border border-white/10 overflow-hidden shadow-2xl">
+              {/* Main Photo Display with Chevron Controls */}
+              <div className="relative h-[380px] sm:h-[480px] w-full border border-white/10 overflow-hidden shadow-2xl bg-black">
                 <Image
                   src={currentPhoto}
                   alt={project.title}
                   fill
                   className="object-cover object-center"
                 />
+
+                {/* Left/Right Navigation on Modal Viewport */}
+                <div className="absolute inset-y-0 left-3 right-3 flex items-center justify-between pointer-events-none">
+                  <button
+                    onClick={handlePrevPhoto}
+                    className="pointer-events-auto p-2.5 rounded-full bg-black/70 hover:bg-[#c5a880] text-white hover:text-[#0d0d0e] border border-white/20 transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    onClick={handleNextPhoto}
+                    className="pointer-events-auto p-2.5 rounded-full bg-black/70 hover:bg-[#c5a880] text-white hover:text-[#0d0d0e] border border-white/20 transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="absolute bottom-4 left-4 px-3 py-1 bg-black/80 border border-white/20 text-xs font-mono text-[#c5a880]">
+                  Imagen 0{activeGalleryPhotoIdx + 1} de 0{allPhotos.length}
+                </div>
               </div>
 
               {/* Thumbnails */}
@@ -279,10 +310,10 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
                     key={i}
                     onClick={() => {
                       tactileAudio.playClick();
-                      setActiveGalleryPhoto(photo);
+                      setActiveGalleryPhotoIdx(i);
                     }}
-                    className={`relative w-24 h-18 shrink-0 border transition-all cursor-pointer ${
-                      currentPhoto === photo
+                    className={`relative w-28 h-20 shrink-0 border transition-all cursor-pointer ${
+                      activeGalleryPhotoIdx === i
                         ? "border-[#c5a880] scale-105 shadow-md"
                         : "border-white/20 opacity-60 hover:opacity-100"
                     }`}
@@ -308,7 +339,7 @@ export function InteriorProjectModal({ project, onClose }: InteriorProjectModalP
           </div>
 
           <div className="border-r border-white/10 pr-4">
-            <span className="text-white/40 block text-[9px]">DURACIÓN DE EJECUCIÓN:</span>
+            <span className="text-white/40 block text-[9px]">PLAZO DE ENTREGA:</span>
             <span className="text-white font-medium">{project.duration}</span>
           </div>
 

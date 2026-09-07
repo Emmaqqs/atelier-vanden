@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { tactileAudio } from "@/utils/audio";
 import {
   Sun,
@@ -27,7 +28,9 @@ import {
   Camera,
   MessageSquare,
   Send,
-  HelpCircle,
+  Briefcase,
+  Share2,
+  CalendarCheck,
 } from "lucide-react";
 import {
   WALL_FINISHES,
@@ -52,7 +55,7 @@ interface PlacedDecor {
   decor: DecorObject;
   x: number;
   y: number;
-  scale: number; // 0.6 to 1.8
+  scale: number; // 0.5 to 2.0
 }
 
 interface WallSimulatorProps {
@@ -80,6 +83,8 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
   const [selectedPresetRoom, setSelectedPresetRoom] = useState<string>(PRESET_ROOMS[0].image);
   const [customFinishOverlay, setCustomFinishOverlay] = useState<WallFinish | null>(null);
   const [overlayOpacity, setOverlayOpacity] = useState<number>(35);
+  const [selectedDecorCategory, setSelectedDecorCategory] = useState<string>("Todos");
+  const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
 
   // Custom User Pins
   const [userPins, setUserPins] = useState<UserPin[]>([
@@ -87,16 +92,16 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
       id: "pin-initial-1",
       x: 38,
       y: 45,
-      title: "Muro de Nogal Continuo",
-      text: "Quiero revestir esta pared en lambrín de nogal con repisas flotantes para colocar libros y ocultar los cables de la pantalla.",
+      title: "Lambrín Acústico de Nogal",
+      text: "Revestir esta pared con madera de nogal continuo ranurado para eliminar el eco en videoconferencias y ocultar cables.",
       category: "Ebanistería & Lambrín",
     },
     {
       id: "pin-initial-2",
       x: 75,
       y: 52,
-      title: "Iluminación Rasante Cálida",
-      text: "Instalar una tira de luz indirecta oculta a 2700K para que por las noches la estancia tenga un ambiente relajante.",
+      title: "Iluminación Rasante 2700K",
+      text: "Instalar cajillo perimetral con luz indirecta cálida antideslumbrante para largas jornadas de trabajo o reuniones de socios.",
       category: "Iluminación Indirecta",
     },
   ]);
@@ -111,22 +116,30 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
   const [placedDecors, setPlacedDecors] = useState<PlacedDecor[]>([
     {
       instanceId: "decor-default-1",
-      decor: DECOR_OBJECTS[0], // Lámpara de latón
-      x: 60,
-      y: 180,
+      decor: DECOR_OBJECTS[0], // Escritorio Ejecutivo en Nogal
+      x: 70,
+      y: 190,
       scale: 1.0,
     },
     {
       instanceId: "decor-default-2",
-      decor: DECOR_OBJECTS[1], // Sillón lounge en lino
-      x: 280,
-      y: 220,
+      decor: DECOR_OBJECTS[1], // Silla de Dirección en Piel
+      x: 320,
+      y: 210,
       scale: 1.0,
     },
   ]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const customCanvasRef = useRef<HTMLDivElement>(null);
+
+  // Categories for Decor Pieces Shelf
+  const decorCategories = ["Todos", "Oficinas", "Mobiliario", "Iluminación", "Acústica", "Vegetación"];
+
+  const filteredDecors =
+    selectedDecorCategory === "Todos"
+      ? DECOR_OBJECTS
+      : DECOR_OBJECTS.filter((d) => d.category === selectedDecorCategory);
 
   // Lighting computation for standard catalog
   const getLightingStyle = () => {
@@ -209,7 +222,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
     const newPlaced: PlacedDecor = {
       instanceId: `decor-${Date.now()}`,
       decor,
-      x: 100 + (placedDecors.length % 3) * 60,
+      x: 90 + (placedDecors.length % 3) * 60,
       y: 160 + (placedDecors.length % 2) * 40,
       scale: 1.0,
     };
@@ -237,6 +250,18 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
     setUserPins((prev) => prev.filter((p) => p.id !== id));
   };
 
+  // Trigger celebration & open export modal
+  const handleExportDesign = () => {
+    tactileAudio.playMechanicalSnap();
+    confetti({
+      particleCount: 60,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ["#c5a880", "#9d7e53", "#f4f3ef", "#3b281b"],
+    });
+    setExportModalOpen(true);
+  };
+
   return (
     <section
       id="materialoteca"
@@ -261,13 +286,13 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
             </h2>
             <p className="font-editorial italic text-base sm:text-xl text-[#c5a880] mt-2">
               {mode === "habitable"
-                ? "“Sube una foto de tu departamento, prueba acabados de pared, coloca muebles y anota lo que deseas transformar.”"
-                : "“Simulación fotométrica, reflectancia de luz rasante y especificaciones de ebanistería noble.”"}
+                ? "“Sube una foto de tu oficina o departamento, prueba maderas nobles, coloca mobiliario y escribe tus ideas de diseño.”"
+                : "“Simulación fotométrica, reflectancia de luz rasante y especificaciones de ebanistería corporativa.”"}
             </p>
           </div>
 
           {/* Primary View Switcher: Catálogo vs Mi Espacio */}
-          <div className="flex items-center p-1 bg-[#161619] border border-white/10 text-xs font-mono">
+          <div className="flex items-center p-1 bg-[#161619] border border-white/10 text-xs font-mono shadow-md">
             <button
               onClick={() => {
                 tactileAudio.playClick();
@@ -293,7 +318,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Simulador en tu Departamento</span>
+              <span>Simulador en tu Espacio</span>
             </button>
           </div>
         </div>
@@ -388,7 +413,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                       tactileAudio.playMechanicalSnap();
                       setDossierOpen(true);
                     }}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-semibold rounded-xs transition-colors cursor-pointer"
+                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-semibold rounded-xs transition-colors cursor-pointer shadow-sm"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span className="text-[10px] uppercase">Ficha Técnica</span>
@@ -458,7 +483,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                               >
                                 <div className="flex items-center justify-between mb-1.5">
                                   <span className="text-[9px] font-mono uppercase tracking-widest text-[#c5a880]">
-                                    {mode === "habitable" ? "Beneficio para tu Hogar" : "Detalle Técnico"}
+                                    {mode === "habitable" ? "Beneficio para tu Espacio" : "Detalle Técnico"}
                                   </span>
                                   <button
                                     onClick={() => setActiveHotspot(null)}
@@ -488,7 +513,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-wider text-[#c5a880]">
                       <HeartHandshake className="w-4 h-4 text-[#c5a880]" />
-                      <span>{mode === "habitable" ? "Cómo Mejora tu Vida Diaria:" : "Propiedad Principal:"}</span>
+                      <span>{mode === "habitable" ? "Cómo Transforma tu Día a Día:" : "Propiedad Principal:"}</span>
                     </div>
                     <div className="font-editorial text-xl text-white font-medium">
                       {mode === "habitable" ? selectedFinish.buyerTitle : selectedFinish.subtitle}
@@ -512,7 +537,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
           </div>
         )}
 
-        {/* TAB 2: DISEÑA TU ESPACIO (CUSTOM PHOTO + CUSTOM PINS + SCALABLE SOLID DECOR) */}
+        {/* TAB 2: DISEÑA TU ESPACIO (CUSTOM PHOTO + CUSTOM PINS + SCALABLE SOLID DECOR + EXPORT) */}
         {activeTab === "mi_espacio" && (
           <div className="space-y-6 text-left">
             {/* Step-by-Step Guidance Ribbon */}
@@ -539,7 +564,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 <span className="w-5 h-5 rounded-full bg-[#c5a880] text-[#0d0d0e] font-bold flex items-center justify-center text-[10px] shrink-0">
                   4
                 </span>
-                <span>Haz clic en el muro para anotar</span>
+                <span>Haz clic en la pared para anotar</span>
               </div>
             </div>
 
@@ -547,13 +572,13 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
             <div className="p-6 bg-[#141417] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
-                  Simulador Personalizado
+                  Simulador de Espacios Corporativos & Residenciales
                 </span>
                 <h3 className="font-editorial text-2xl text-white font-medium">
-                  Experimenta sobre la Foto de tu Departamento
+                  Experimenta sobre la Foto de tu Oficina o Departamento
                 </h3>
                 <p className="text-xs text-white/70 font-sans max-w-xl">
-                  Prueba maderas nobles o microcemento sobre tus muros, arrastra sillones y lámparas ajustando su escala, y escribe tus ideas con el creador de notas.
+                  Prueba maderas nobles o microcemento, arrastra escritorios ejecutivos, mesas de consejo o sillones lounge ajustando su tamaño, y escribe tus ideas de diseño.
                 </p>
               </div>
 
@@ -581,7 +606,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                     }}
                     className="px-3.5 py-2 border border-white/20 text-xs font-mono text-white/70 hover:text-white cursor-pointer"
                   >
-                    Usar Departamento Muestra
+                    Usar Espacio Muestra
                   </button>
                 )}
               </div>
@@ -590,7 +615,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
             {/* Presets selector if no custom photo uploaded */}
             {!uploadedImage && (
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-white/50 uppercase mr-2">Departamentos de muestra:</span>
+                <span className="text-white/50 uppercase mr-2">Espacios muestra disponibles:</span>
                 {PRESET_ROOMS.map((room) => (
                   <button
                     key={room.id}
@@ -678,7 +703,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>{isPinModeActive ? "Haz clic en el muro..." : "Escribir Nota en el Muro"}</span>
+                    <span>{isPinModeActive ? "Haz clic en el muro..." : "Escribir Nota en la Pared"}</span>
                   </button>
 
                   {(userPins.length > 0 || placedDecors.length > 0) && (
@@ -708,7 +733,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 {/* 1. Base Room Image */}
                 <Image
                   src={uploadedImage || selectedPresetRoom}
-                  alt="Foto del departamento"
+                  alt="Espacio seleccionado"
                   fill
                   priority
                   className="object-cover object-center"
@@ -731,7 +756,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 {/* Visual Banner when Pin Mode is active */}
                 {isPinModeActive && (
                   <div className="absolute top-4 left-4 z-45 px-3.5 py-1.5 bg-[#c5a880] text-[#0d0d0e] text-xs font-mono font-bold shadow-xl rounded-xs">
-                    HAZ CLIC EN CUALQUIER PUNTO DE TU PARED PARA ESCRIBIR UNA ANOTACIÓN
+                    HAZ CLIC EN CUALQUIER PUNTO DE LA PARED PARA ESCRIBIR UNA ANOTACIÓN
                   </div>
                 )}
 
@@ -863,7 +888,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                         </div>
 
                         <div className="text-[9px] font-mono text-white/60 mt-1 text-center truncate">
-                          {item.decor.dimensions} • Arrástrame
+                          {item.decor.dimensions} • Arrastra
                         </div>
                       </div>
                     </motion.div>
@@ -871,21 +896,41 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 })}
               </div>
 
-              {/* Bottom Shelf of Available Furniture & Decor to Place */}
+              {/* Bottom Shelf of Available Furniture & Decor with Category Tabs */}
               <div className="p-4 bg-[#141417] border-t border-white/[0.08]">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
                   <div className="flex items-center space-x-2 text-[10px] font-mono uppercase tracking-widest text-[#9d7e53]">
                     <Sofa className="w-3.5 h-3.5" />
-                    <span>Mobiliario & Piezas a Medida (Haz clic para colocar sobre tu foto y arrastra):</span>
+                    <span>Mobiliario Ejecutivo & Piezas de Autor (Haz clic para colocar sobre la foto):</span>
+                  </div>
+
+                  {/* Filter tabs */}
+                  <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono">
+                    {decorCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => {
+                          tactileAudio.playClick();
+                          setSelectedDecorCategory(cat);
+                        }}
+                        className={`px-2 py-0.5 border rounded-xs transition-colors cursor-pointer ${
+                          selectedDecorCategory === cat
+                            ? "bg-[#c5a880] text-[#0d0d0e] border-[#c5a880] font-semibold"
+                            : "border-white/10 text-white/60 hover:text-white"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                  {DECOR_OBJECTS.map((obj) => (
+                  {filteredDecors.map((obj) => (
                     <button
                       key={obj.id}
                       onClick={() => handleAddDecor(obj)}
-                      className="p-2 bg-[#1a1a1e] hover:bg-[#222228] border border-white/10 hover:border-[#c5a880] transition-all text-left flex flex-col justify-between cursor-pointer group"
+                      className="p-2 bg-[#1a1a1e] hover:bg-[#222228] border border-white/10 hover:border-[#c5a880] transition-all text-left flex flex-col justify-between cursor-pointer group shadow-sm"
                     >
                       <div className="relative h-20 w-full overflow-hidden bg-black mb-2 rounded-xs border border-white/10">
                         <Image src={obj.imageUrl} alt={obj.name} fill className="object-cover" />
@@ -905,7 +950,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
             </div>
 
             {/* Design Summary & Scheduling Bridge */}
-            <div className="p-5 bg-[#141417] border border-[#c5a880]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="p-5 bg-[#141417] border border-[#c5a880]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-widest block">
                   Resumen de tu Diseño en el Espacio:
@@ -919,13 +964,11 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
 
               <div className="flex flex-wrap items-center gap-3">
                 <button
-                  onClick={() => {
-                    tactileAudio.playMechanicalSnap();
-                    window.print();
-                  }}
-                  className="px-4 py-2 border border-white/20 text-xs font-mono text-white/80 hover:text-white cursor-pointer"
+                  onClick={handleExportDesign}
+                  className="px-5 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center space-x-2 transition-colors cursor-pointer shadow-lg"
                 >
-                  Descargar Resumen
+                  <Sparkles className="w-4 h-4" />
+                  <span>Guardar / Exportar Mi Diseño</span>
                 </button>
               </div>
             </div>
@@ -960,10 +1003,11 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                   className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
                 >
                   <option value="Ebanistería & Lambrín">Ebanistería & Lambrín de Madera</option>
-                  <option value="Muebles a Medida">Muebles a Medida (Librero / Clóset)</option>
+                  <option value="Mesa de Consejo / Escritorio">Mesa de Consejo / Escritorio Ejecutivo</option>
+                  <option value="Aislamiento & Acústica">Aislamiento & Acústica Fonoabsorbente</option>
                   <option value="Acabado de Muro">Acabado de Muro (Microcemento / Cal)</option>
                   <option value="Iluminación Indirecta">Iluminación Indirecta & Plafón</option>
-                  <option value="Arte & Decoración">Arte & Decoración</option>
+                  <option value="Arte & Vegetación">Arte & Vegetación</option>
                 </select>
               </div>
 
@@ -974,7 +1018,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 <input
                   type="text"
                   required
-                  placeholder="ej. Muro de nogal con repisas flotantes"
+                  placeholder="ej. Lambrín de nogal con repisas flotantes"
                   value={pinDialogTitle}
                   onChange={(e) => setPinDialogTitle(e.target.value)}
                   className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#c5a880]"
@@ -988,7 +1032,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
                 <textarea
                   rows={3}
                   required
-                  placeholder="ej. Quiero que este muro tenga madera de nogal corrida y luz rasante para colocar la pantalla sin cables visibles."
+                  placeholder="ej. Revestir esta pared con madera noble y luz rasante para colocar la pantalla sin cables visibles."
                   value={pinDialogText}
                   onChange={(e) => setPinDialogText(e.target.value)}
                   className="w-full bg-[#1c1c22] border border-white/10 px-3 py-2 text-xs font-sans text-white outline-none focus:border-[#c5a880]"
@@ -1015,6 +1059,112 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
         </div>
       )}
 
+      {/* EXPORT SUMMARY MODAL (WOW FACTOR) */}
+      {exportModalOpen && (
+        <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="relative w-full max-w-2xl bg-[#141417] border border-[#c5a880] p-6 sm:p-8 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setExportModalOpen(false)}
+              className="absolute top-4 right-4 text-white/50 hover:text-white cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="border-b border-white/10 pb-4 mb-6">
+              <span className="text-[10px] font-mono text-[#c5a880] uppercase tracking-widest block mb-1">
+                Ficha de Diseño Personalizada • Atelier Vanden
+              </span>
+              <h3 className="font-editorial text-3xl text-white font-normal">
+                Tu Propuesta de Espacio
+              </h3>
+              <p className="text-xs text-white/60 font-sans mt-1">
+                Resumen de acabados, mobiliario a medida y notas registradas en el simulador.
+              </p>
+            </div>
+
+            <div className="space-y-6 text-xs font-mono">
+              {/* Finish block */}
+              <div className="p-4 bg-[#18181c] border border-white/10 flex items-center justify-between">
+                <div>
+                  <span className="text-white/40 block text-[9px] uppercase">Acabado de Muro Seleccionado:</span>
+                  <span className="text-white font-medium text-sm">
+                    {customFinishOverlay ? customFinishOverlay.name : "Muro base original"}
+                  </span>
+                </div>
+                {customFinishOverlay && (
+                  <span className="text-[#c5a880]">{overlayOpacity}% de intensidad</span>
+                )}
+              </div>
+
+              {/* Placed Furniture List */}
+              <div className="p-4 bg-[#18181c] border border-white/10 space-y-2">
+                <span className="text-white/40 block text-[9px] uppercase mb-2">
+                  Mobiliario Colocado ({placedDecors.length} piezas):
+                </span>
+                {placedDecors.length === 0 ? (
+                  <span className="text-white/40">Sin piezas colocadas aún.</span>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {placedDecors.map((item, idx) => (
+                      <div key={idx} className="flex items-center space-x-2 text-white/80">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#c5a880]" />
+                        <span className="truncate">{item.decor.name} ({Math.round(item.scale * 100)}% escala)</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Custom Pins List */}
+              <div className="p-4 bg-[#18181c] border border-white/10 space-y-2">
+                <span className="text-white/40 block text-[9px] uppercase mb-2">
+                  Anotaciones en el Muro ({userPins.length} notas):
+                </span>
+                {userPins.map((pin, i) => (
+                  <div key={i} className="p-2.5 bg-white/[0.02] border-l-2 border-[#c5a880] text-xs font-sans space-y-0.5">
+                    <div className="text-[9px] font-mono text-[#c5a880] uppercase">{pin.category} • Nota 0{i + 1}</div>
+                    <div className="font-semibold text-white">{pin.title}</div>
+                    <div className="text-white/70 text-[11px]">{pin.text}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-white/10">
+                <button
+                  onClick={() => {
+                    tactileAudio.playMechanicalSnap();
+                    window.print();
+                  }}
+                  className="w-full sm:w-auto px-5 py-2.5 border border-white/20 hover:border-white text-white font-mono text-xs uppercase cursor-pointer"
+                >
+                  Imprimir Ficha
+                </button>
+
+                <button
+                  onClick={() => {
+                    tactileAudio.playMechanicalSnap();
+                    setExportModalOpen(false);
+                    if (onOpenSchedulerWithDesign) {
+                      onOpenSchedulerWithDesign({
+                        roomType: uploadedImage ? "Espacio Propio (Foto Subida)" : "Espacio Muestra Vanden",
+                        finishName: customFinishOverlay?.name,
+                        notesCount: userPins.length,
+                        furnitureCount: placedDecors.length,
+                      });
+                    }
+                  }}
+                  className="w-full sm:w-auto px-6 py-2.5 bg-[#c5a880] hover:bg-[#dfcaa8] text-[#0d0d0e] font-mono text-xs font-semibold uppercase flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-lg"
+                >
+                  <CalendarCheck className="w-4 h-4" />
+                  <span>Agendar Asesoría con este Diseño</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Dossier Modal */}
       {dossierOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
@@ -1029,7 +1179,7 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
             <div className="border-b border-white/10 pb-4 mb-6 flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-mono tracking-widest text-[#c5a880] uppercase">
-                  Atelier Vanden • Dossier de Acabado Interior
+                  Atelier Vanden • Dossier de Acabado de Espacio
                 </span>
                 <h3 className="font-editorial text-2xl sm:text-3xl text-white font-medium mt-1">
                   Ficha Técnica & Mantenimiento
@@ -1059,11 +1209,11 @@ export function WallSimulator({ onOpenSchedulerWithDesign }: WallSimulatorProps)
 
                 <div className="p-3 bg-white/[0.03] border border-white/10 space-y-1.5">
                   <div className="text-[#c5a880] uppercase tracking-wider text-[10px]">
-                    Propiedades y Proveedor
+                    Propiedades y Laboratorio
                   </div>
                   <div>• Resistencia: {selectedFinish.technicalSpecs.fireRating}</div>
                   <div>• Acústica/Luz: {selectedFinish.technicalSpecs.acousticCoeff}</div>
-                  <div>• Taller/Proveedor: {selectedFinish.technicalSpecs.supplier}</div>
+                  <div>• Laboratorio: {selectedFinish.technicalSpecs.supplier}</div>
                 </div>
               </div>
 

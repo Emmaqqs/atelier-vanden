@@ -23,6 +23,7 @@ import {
   Layers,
   Wrench,
   Calendar,
+  Briefcase,
 } from "lucide-react";
 import { useViewMode } from "@/context/ViewModeContext";
 
@@ -56,13 +57,13 @@ export function SiteLogSection() {
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-6xl text-[#f4f3ef] font-normal tracking-tight">
               {mode === "habitable"
-                ? "Cómo Creamos tu Hogar en 5 Pasos (Cero Estrés)"
+                ? "Cómo Creamos tu Espacio en 5 Pasos (Cero Estrés)"
                 : "Metodología de Interiorismo & Fabricación en Taller"}
             </h2>
           </div>
           <p className="max-w-md text-sm text-[#e8e4dc]/70 font-sans leading-relaxed">
             {mode === "habitable"
-              ? "Cero molestias de obra en tu vida diaria. Todo el mobiliario se fabrica en nuestro propio taller y llegamos a tu departamento solo a montar en seco, limpiar y decorar."
+              ? "Cero molestias en tus operaciones o vida diaria. Todo el mobiliario y lambrines se fabrican en nuestro propio taller y llegamos a tu oficina o departamento solo a montar en seco, limpiar y equipar."
               : "Control integral de la cadena de valor: modelado paramétrico 3D, selección sensorial de partidas y fabricación de ebanistería propia."}
           </p>
         </div>
@@ -135,7 +136,7 @@ export function SiteLogSection() {
                 <strong>Garantía Vanden:</strong>{" "}
                 {mode === "habitable"
                   ? "Tienes un solo Director de Proyecto a cargo. Nunca tendrás que buscar proveedores ni preocuparte por los detalles técnicos."
-                  : "Supervisión directa por arquitectos interioristas colegiados y pruebas de ensamble previo en taller."}
+                  : "Supervisión directa por arquitectos interioristas y pruebas de ensamble previo en seco en nuestro taller."}
               </div>
             </div>
 
@@ -156,20 +157,20 @@ export function SiteLogSection() {
           </div>
         </div>
 
-        {/* 2. ARTISANS AND GUILDS MATRIX */}
+        {/* 2. SPECIALISTS & INTERNAL WORKSHOP MATRIX */}
         <div className="my-20 pt-12 border-t border-white/[0.08] text-left">
           <div className="mb-8">
             <div className="inline-flex items-center space-x-2 text-[11px] font-mono uppercase tracking-widest text-[#9d7e53] mb-2">
               <Users className="w-3.5 h-3.5" />
-              <span>Maestros de Oficio en Nuestro Equipo</span>
+              <span>Especialistas Técnicos de Taller Propio</span>
             </div>
             <h3 className="font-editorial text-2xl sm:text-4xl text-[#f4f3ef] font-medium">
               {mode === "habitable"
-                ? "Los Artesanos que Harán Realidad tus Muebles"
-                : "Matriz de Oficios & Ebanistas Especializados"}
+                ? "Los Especialistas que Harán Realidad tu Espacio"
+                : "Matriz de Oficios Técnicos & Ebanistas Especializados"}
             </h3>
             <p className="text-xs text-white/60 font-sans mt-1">
-              No subcontratamos cuadrillas desconocidas. Cada persona en tu espacio pertenece a nuestro taller de ebanistería o a gremios de artesanos certificados.
+              No subcontratamos cuadrillas desconocidas. Cada especialista en tu proyecto pertenece a nuestro taller central de ebanistería o a divisiones técnicas de alta precisión.
             </p>
           </div>
 
@@ -177,12 +178,12 @@ export function SiteLogSection() {
             {CRAFTS_MATRIX.map((craft, idx) => (
               <div
                 key={idx}
-                className="p-5 bg-[#121214] border border-white/[0.08] hover:border-[#c5a880]/50 transition-colors flex flex-col justify-between"
+                className="p-5 bg-[#121214] border border-white/[0.08] hover:border-[#c5a880]/50 transition-colors flex flex-col justify-between shadow-xl"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[9px] font-mono uppercase text-[#c5a880] px-2 py-0.5 bg-[#c5a880]/10 border border-[#c5a880]/20">
-                      {craft.guild}
+                      {craft.teamDivision}
                     </span>
                     <span className="text-[10px] font-mono text-white/40">
                       {craft.experience}
