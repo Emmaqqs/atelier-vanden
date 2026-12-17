@@ -1,56 +1,53 @@
 # Atelier Vanden
 
-Demo de arquitectura e interiorismo para casas y oficinas. Next.js 16.3.4, React 19, Tailwind CSS 4, Framer Motion y Lucide. Conserva el entorno y las dependencias del proyecto original.
+[**Abrir el estudio interactivo**](https://atelier-vanden-studio.netlify.app/) · [Proyectos y materiales](src/data/studioData.ts) · [Planificador](src/utils/projectPlanning.ts)
+
+¿Cómo se vería el mismo espacio con nogal natural en lugar de microcemento? Atelier Vanden es un estudio ficticio de interiorismo donde puedes comparar acabados, armar un tablero con tu propia foto y calcular un primer rango de tiempo y costo.
+
+![Interior de referencia del portafolio de Atelier Vanden](public/images/residence-light.jpg)
+
+## Un recorrido de dos minutos
+
+1. **Elige un espacio.** Filtra el portafolio por vivienda u oficina, abre un proyecto y guarda uno que quieras comparar. La ficha incluye fotografías, paleta y un dossier que puedes imprimir o guardar como PDF.
+2. **Compara dos acabados.** Elige cal mineral y nogal en el [comparador](src/components/BeforeAfterSlider.tsx). Mueve la división con las flechas del teclado y luego intercambia los lados. Ambas mitades comparten la misma [escena](src/components/MaterialScene.tsx).
+3. **Trae tu propia foto.** En el [tablero](src/components/WallSimulator.tsx), carga un JPG, PNG o WebP de hasta 8 MB y 40 megapíxeles. Añade referencias de mobiliario, muévelas y deja anotaciones.
+4. **Cambia el alcance.** En el [planificador](src/components/EstimatorWizard.tsx), conserva la misma superficie y pasa de renovar el ambiente a transformar la distribución. Observa cómo cambian el presupuesto estimado y el calendario.
+
+## De metros cuadrados a semanas
+
+El cálculo está separado de la interfaz. Para 100 m², el modelo de ejemplo propone entre **8 y 12 semanas** si se conserva la distribución y entre **12 y 16 semanas** para una transformación completa. Las [pruebas](scripts/project-planning.test.mjs) cubren los límites de superficie, los rangos y la selección de días laborables al cambiar de año.
+
+Puedes descargar un resumen con el alcance elegido. Las fechas son preferencias ilustrativas. La demo no envía datos, consulta agendas ni reserva citas.
+
+## Qué se guarda
+
+Los [favoritos](src/hooks/useSavedProjects.ts) permanecen en el navegador. Las fotos que subes al tablero desaparecen al recargar y los datos del formulario se mantienen en memoria mientras el diálogo está abierto.
+
+El estudio y su portafolio son conceptuales. El comparador muestra variantes de una escena de referencia. Los muebles del tablero se usan como guía visual sin escala física. [Créditos de las imágenes](public/images/credits.json).
 
 ## Desarrollo
 
+Next.js, React, Tailwind CSS y Framer Motion. La interfaz respeta la preferencia de movimiento reducido. Los [diálogos](src/components/ui/Modal.tsx) gestionan el foco y permiten volver al control anterior con Escape.
+
+Usa Node.js 24 para ejecutar directamente las pruebas en TypeScript.
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Abre la dirección que muestre Next.js. Si ya existe un servidor para este proyecto, reutilízalo.
-
-## Experiencia
-
-- Portada fotográfica con escenas de luz y movimiento que respeta la preferencia de movimiento reducido.
-- Presentación del estudio y servicios para vivienda u oficina.
-- Portafolio filtrable, galería horizontal opcional y favoritos guardados solamente en el navegador.
-- Fichas de proyecto con fotografías, paleta, mobiliario y dossier imprimible. El diálogo de impresión del navegador permite guardar como PDF.
-- Explorador de materiales con ajuste de tono y temperatura de luz.
-- Tablero de inspiración: fotografías JPG, PNG o WebP de hasta 8 MB, anotaciones y referencias de mobiliario que se pueden mover con ratón, tacto o teclado.
-- Comparación conceptual que funciona con un control de rango nativo, teclado y pantalla táctil.
-- Proceso interactivo de cinco etapas, preguntas frecuentes y planificador de alcance.
-- Solicitud de conversación con fechas futuras, validación y descarga de un resumen.
-
-## Contenido y límites de la demo
-
-Atelier Vanden es la identidad de muestra heredada del proyecto. El portafolio, los datos y las imágenes de Unsplash son referencias conceptuales: no representan obras verificadas del estudio. El comparador usa fotografías diferentes, no un antes/después de una misma obra. El laboratorio aproxima colores sobre la imagen completa; no genera renders ni reconoce superficies. Las piezas de mobiliario son referencias fotográficas sin escala real.
-
-Los valores del planificador son ilustrativos. Antes de presentar una propuesta comercial definitiva, hay que sustituirlos por parámetros del arquitecto y confirmar alcance, impuestos, permisos y calendario.
-
-El formulario **no envía datos ni reserva citas**. No hay servicios externos de correo ni agenda conectados. Sus datos se mantienen en memoria mientras el diálogo está abierto; el resumen se descarga solo al solicitarlo. Las fotografías cargadas permanecen en memoria y desaparecen al recargar. Los favoritos sí se conservan en `localStorage` y se pueden quitar desde el portafolio.
-
-## Verificación
+Para revisar los cálculos, el código, las imágenes y la compilación, ejecuta los siguientes comandos. La verificación de recursos requiere conexión y escribe `artifacts/asset-check.json`.
 
 ```sh
-npm run lint
 npm test
+npm run lint
 npm run check:assets
 npm run build
 ```
 
-Las pruebas del planificador requieren Node.js 24 o una versión que soporte ejecutar TypeScript directamente. Cubren superficies inválidas, coherencia de rangos, fines de semana y cambio de año. Las fechas son preferencias ilustrativas; no validan festivos ni disponibilidad real.
+<details>
+<summary>English overview</summary>
 
-La comprobación de imágenes requiere red y guarda su resultado en `artifacts/asset-check.json`. La compilación y estas pruebas no sustituyen la revisión visual en navegadores y dispositivos.
+[Visit the interactive studio](https://atelier-vanden-studio.netlify.app/) to compare two finishes in the same room, build a mood board with your own photograph and explore how scope affects an estimated schedule. The projects and estimates are illustrative. Uploaded photos stay in memory, favorites are stored locally and the contact form only prepares a downloadable summary.
 
-## Archivos principales
-
-- `src/app/page.tsx`: orden de secciones y coordinación del formulario.
-- `src/app/globals.css`: dirección visual y comportamiento adaptable.
-- `src/components/ui/Modal.tsx`: diálogos nativos con foco contenido, Escape y restauración del foco.
-- `src/components/WallSimulator.tsx`: paleta y tablero de inspiración.
-- `src/utils/projectPlanning.ts`: cálculos y fechas del planificador.
-- `src/data/studioData.ts`: datos conceptuales del portafolio y referencias.
-
-Para publicar, conectar un servicio de contacto real y reemplazar los datos de muestra por material aprobado por el estudio. Esta entrega mantiene el flujo local de Next.js del repositorio.
+</details>
